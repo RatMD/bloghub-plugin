@@ -14,7 +14,8 @@ class CreateVisitorsTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Create the table for visitor records.
+     * @return void
      */
     public function up()
     {
@@ -34,7 +35,8 @@ class CreateVisitorsTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Drop the visitor table.
+     * @return void
      */
     public function down()
     {

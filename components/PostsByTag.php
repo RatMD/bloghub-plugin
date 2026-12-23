@@ -8,24 +8,20 @@ use RatMD\BlogHub\Models\Tag;
 
 class PostsByTag extends Posts
 {
-
     /**
      * The post list filtered by this tag model.
-     *
      * @var Tag|array
      */
     public $tag = null;
 
     /**
      * The multiple tags mode.
-     *
      * @var ?string
      */
     public $tagsMode = null;
 
     /**
-     * Declare Component Details
-     *
+     * Describe the tag archive in the CMS editor.
      * @return array
      */
     public function componentDetails()
@@ -37,9 +33,8 @@ class PostsByTag extends Posts
     }
 
     /**
-     * Component Properties
-     *
-     * @return void
+     * Define the tag filter and archive options.
+     * @return array
      */
     public function defineProperties()
     {
@@ -55,8 +50,7 @@ class PostsByTag extends Posts
     }
 
     /**
-     * Get BlogHub Layout Configuration
-     *
+     * Merge the tag archive defaults with the layout settings.
      * @return array
      */
     protected function getBlogHubConfig()
@@ -78,9 +72,8 @@ class PostsByTag extends Posts
     }
 
     /**
-     * Run Component
-     * 
-     * @return mixed
+     * Resolve the tag filter and load the matching archive.
+     * @return \Symfony\Component\HttpFoundation\Response|null
      */
     public function onRun()
     {
@@ -101,9 +94,8 @@ class PostsByTag extends Posts
     }
 
     /**
-     * List Posts
-     *
-     * @return mixed
+     * Paginate posts matching the selected tags.
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
     protected function listPosts()
     {
@@ -167,9 +159,8 @@ class PostsByTag extends Posts
     }
     
     /**
-     * Load Tag
-     *
-     * @return Tag|Tag[][]|null
+     * Resolve tag slugs and select how multiple tags are combined.
+     * @return Tag|Tag[]|null
      */
     protected function loadTag()
     {
@@ -204,5 +195,4 @@ class PostsByTag extends Posts
         $tag = $tag->first();
         return $tag ?: null;
     }
-
 }

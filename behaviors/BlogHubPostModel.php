@@ -13,29 +13,27 @@ use RatMD\BlogHub\Models\Tag;
 
 class BlogHubPostModel extends ExtensionBase
 {
-
     /**
      * Parent Post Model
-     *
      * @var Post
      */
     protected Post $model;
 
     /**
      * BlogHub Post Model DataSet
-     *
      * @var ?BlogHubPost
      */
     protected ?BlogHubPost $bloghubSet;
 
     /**
-     * Constructor
-     *
+     * Register post relations, tag filtering and legacy helpers.
      * @param Post $model
+     * @return void
      */
     public function __construct(Post $model)
     {
         $this->model = $model;
+        $this->registerLegacyMethods($model);
 
         // Add Blog Comments
         $model->hasMany['ratmd_bloghub_comments'] = [
@@ -76,11 +74,34 @@ class BlogHubPostModel extends ExtensionBase
     }
 
     /**
-     * Get main BlogHub Space
-     *
+     * Register the legacy post metadata, navigation and recommendation methods.
+     * @deprecated Since 1.5. Use the post.bloghub accessor before upgrading to 2.0.
+     * @param Post $model
+     * @return void
+     */
+    private function registerLegacyMethods(Post $model): void
+    {
+        $model->addDynamicMethod('ratmd_bloghub_meta_data', fn (): array =>
+            $this->getBloghubAttribute()->getMeta());
+        $model->addDynamicMethod('bloghub_similar_posts', fn (int $limit = 3, mixed $exclude = null): array =>
+            $this->getBloghubAttribute()->getRelated($limit, $exclude));
+        $model->addDynamicMethod('bloghub_random_posts', fn (int $limit = 3, mixed $exclude = null): array =>
+            $this->getBloghubAttribute()->getRandom($limit, $exclude));
+        $model->addDynamicMethod('bloghub_next_post', fn (): ?Post =>
+            $this->getBloghubAttribute()->getNext());
+        $model->addDynamicMethod('bloghub_prev_post', fn (): ?Post =>
+            $this->getBloghubAttribute()->getPrevious());
+        $model->addDynamicMethod('bloghub_next_post_in_category', fn (): ?Post =>
+            $this->getBloghubAttribute()->getNext(1, true));
+        $model->addDynamicMethod('bloghub_prev_post_in_category', fn (): ?Post =>
+            $this->getBloghubAttribute()->getPrevious(1, true));
+    }
+
+    /**
+     * Return the cached BlogHub helpers for this post.
      * @return BlogHubPost
      */
-    public function getBloghubAttribute()
+    public function getBloghubAttribute(): BlogHubPost
     {
         if (empty($this->bloghubSet)) {
             $this->bloghubSet = new BlogHubPost($this->model);
@@ -89,8 +110,7 @@ class BlogHubPostModel extends ExtensionBase
     }
 
     /**
-     * Before Save Hook
-     *
+     * Save post metadata or defer it until the new post exists.
      * @return void
      */
     protected function beforeSave()
@@ -138,8 +158,7 @@ class BlogHubPostModel extends ExtensionBase
     }
 
     /**
-     * After Fetch Hook
-     *
+     * Set tag archive URLs using the active layout.
      * @return void
      */
     protected function afterFetch()
@@ -160,5 +179,4 @@ class BlogHubPostModel extends ExtensionBase
             }
         }
     }
-
 }

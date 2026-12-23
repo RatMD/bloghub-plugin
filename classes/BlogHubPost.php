@@ -10,39 +10,34 @@ use RatMD\BlogHub\Models\Visitor;
 
 class BlogHubPost implements CallsAnyMethod
 {
-
     /**
      * Post Model
-     *
      * @var Post
      */
     protected Post $model;
 
     /**
      * Post Meta Collection
-     *
      * @var ?Collection
      */
     protected ?Collection $metaCollection;
 
     /**
      * Post Tag Collection
-     *
      * @var ?Collection
      */
     protected ?Collection $tagCollection;
 
     /**
      * Post Promoted Tag Collection
-     *
      * @var ?Collection
      */
     protected ?Collection $promotedTagCollection;
 
     /**
-     * Create a new BlogPost
-     *
+     * Prepare a post and its archive links for the active layout.
      * @param Post $model
+     * @return void
      */
     public function __construct(Post $model)
     {
@@ -72,11 +67,10 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Call Dynamic Property Method
-     *
+     * Resolve a dynamic post method to its getter.
      * @param string $method
-     * @param ?array $arguments
-     * @return void
+     * @param array $arguments
+     * @return mixed
      */
     public function __call($method, $arguments = [])
     {
@@ -90,8 +84,7 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get current CMS Controller
-     *
+     * Return the active CMS controller, if available.
      * @return Controller|null
      */
     protected function getController(): ?Controller
@@ -100,8 +93,7 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Meta Title
-     *
+     * Return the SEO title or fall back to the post title.
      * @return string
      */
     public function getDetailMetaTitle(): string
@@ -114,8 +106,7 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Meta Description
-     *
+     * Return the SEO description or plain text from the excerpt or summary.
      * @return string
      */
     public function getDetailMetaDescription(): string
@@ -130,9 +121,9 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Estimated ReadTime
-     *
-     * @return array|string
+     * Estimate reading time at 200 words per minute.
+     * @param bool $string Set to false to return minutes and seconds separately.
+     * @return string|array{minutes: int, seconds: int}
      */
     public function getDetailReadTime($string = true)
     {
@@ -163,8 +154,9 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Published Ago Date/Time
-     *
+     * Format the publication time relative to the present.
+     * @param bool $long Reserved for compatibility. Currently ignored.
+     * @param mixed $until Reserved for compatibility. Currently ignored.
      * @return string
      */
     public function getDetailPublishedAgo($long = false, $until = null): string
@@ -173,9 +165,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Post Comments
-     *
-     * @return mixed
+     * Return all comments associated with this post.
+     * @return Collection
      */
     public function getComments()
     { 
@@ -183,9 +174,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Post Comments Count
-     *
-     * @return integer
+     * Count comments associated with this post.
+     * @return int
      */
     public function getCommentsCount()
     { 
@@ -193,9 +183,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Post Meta Data
-     *
-     * @return array
+     * Return post metadata indexed by field name.
+     * @return array<string, mixed>
      */
     public function getMeta(): array
     { 
@@ -207,9 +196,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Post Tags
-     *
-     * @return mixed
+     * Return the post tags with archive links when available.
+     * @return Collection
      */
     public function getTags()
     {
@@ -229,9 +217,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Promoted Post Tags
-     *
-     * @return mixed
+     * Return promoted tags with archive links when available.
+     * @return Collection
      */
     public function getPromotedTags()
     { 
@@ -251,9 +238,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get View Counter
-     *
-     * @return integer
+     * Return the total number of post views.
+     * @return int
      */
     public function getViews()
     {
@@ -265,9 +251,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Unique View Counter
-     *
-     * @return integer
+     * Return the number of unique post views.
+     * @return int
      */
     public function getUniqueViews()
     {
@@ -279,8 +264,7 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Visitors
-     *
+     * Placeholder for visitor details. This method currently does nothing.
      * @return void
      */
     public function getVisitors()
@@ -289,9 +273,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Check if current Visitor has seen the page already.
-     *
-     * @return boolean
+     * Check whether the current visitor has seen this post.
+     * @return bool
      */
     public function getHasSeen()
     {
@@ -300,9 +283,8 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Author
-     *
-     * @return boolean
+     * Return the backend user who wrote the post.
+     * @return \Backend\Models\User|null
      */
     public function getAuthor()
     {
@@ -310,11 +292,10 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Next Blog Posts
-     *
-     * @param integer $limit
-     * @param boolean $sameCategories
-     * @return mixed
+     * Find the next post or a collection of subsequent posts.
+     * @param int $limit
+     * @param bool $sameCategories
+     * @return Post|Collection|null
      */
     public function getNext($limit = 1, $sameCategories = false)
     {
@@ -337,11 +318,10 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Previous Blog Posts
-     *
-     * @param integer $limit
-     * @param boolean $sameCategories
-     * @return mixed
+     * Find the previous post or a collection of earlier posts.
+     * @param int $limit
+     * @param bool $sameCategories
+     * @return Post|Collection|null
      */
     public function getPrevious($limit = 1, $sameCategories = false)
     {
@@ -364,11 +344,10 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Previous Blog Posts (Alias)
-     *
-     * @param integer $limit
-     * @param boolean $sameCategories
-     * @return mixed
+     * Delegate to the previous-post lookup.
+     * @param int $limit
+     * @param bool $sameCategories
+     * @return Post|Collection|null
      */
     public function getPrev($limit = 1, $sameCategories = false)
     {
@@ -376,11 +355,10 @@ class BlogHubPost implements CallsAnyMethod
     }
 
     /**
-     * Get Similar Blog Posts
-     *
-     * @param integer $limit
-     * @param array $exclude
-     * @return mixed
+     * Find published posts that share categories and tags with this post.
+     * @param int $limit
+     * @param int|int[]|null $exclude
+     * @return Post[]
      */
     public function getRelated($limit = 5, $exclude = [])
     {
@@ -396,7 +374,8 @@ class BlogHubPost implements CallsAnyMethod
         $excludes[] = $this->model->id;
 
         // Query
-        $query = Post::with(['categories', 'featured_images', 'ratmd_bloghub_tags'])
+        $query = Post::isPublished()->whereNotIn('id', $excludes)
+            ->with(['categories', 'featured_images', 'ratmd_bloghub_tags'])
             ->whereHas('categories', function($query) use ($categories) {
                 return $query->whereIn('rainlab_blog_categories.id', $categories);
             })
@@ -406,16 +385,14 @@ class BlogHubPost implements CallsAnyMethod
             ->limit($limit);
         
         // Return Result
-        $result = $query->get()->filter(fn($item) => !in_array($item['id'], $excludes))->all();
-        return $result;
+        return $query->get()->all();
     }
 
     /**
-     * Get Random Blog Posts
-     *
-     * @param integer $limit
-     * @param array $exclude
-     * @return mixed
+     * Select random published posts other than the current post.
+     * @param int $limit
+     * @param int|int[]|null $exclude
+     * @return Post[]
      */
     public function getRandom($limit = 5, $exclude = [])
     {
@@ -428,12 +405,10 @@ class BlogHubPost implements CallsAnyMethod
         $excludes[] = $this->model->id;
 
         // Query
-        $query = Post::with(['categories', 'featured_images', 'ratmd_bloghub_tags'])->limit($limit);
+        $query = Post::isPublished()->whereNotIn('id', $excludes)
+            ->with(['categories', 'featured_images', 'ratmd_bloghub_tags'])->inRandomOrder()->limit($limit);
 
         // Return Result
-        $result = $query->get()->filter(fn($item) => !in_array($item['id'], $excludes))->all();
-        return $result;
+        return $query->get()->all();
     }
-    
-
 }

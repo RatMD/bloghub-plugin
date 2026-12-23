@@ -12,7 +12,8 @@ class AlterTableCommentsChangeAuthorTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Allow comments without an author table.
+     * @return void
      */
     public function up()
     {
@@ -26,7 +27,8 @@ class AlterTableCommentsChangeAuthorTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Leave the nullable author table column unchanged on rollback.
+     * @return void
      */
     public function down()
     {

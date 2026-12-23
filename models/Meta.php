@@ -6,24 +6,20 @@ use Model;
 
 class Meta extends Model
 {
-    
     /**
      * Table associated with this Model
-     * 
      * @var string
      */
     public $table = 'ratmd_bloghub_meta';
 
     /**
      * Enable Modal Timestamps
-     *
      * @var boolean
      */
     public $timestamps = true;
 
     /**
      * Guarded Model attributes
-     * 
      * @var array
      */
     protected $guarded = [
@@ -32,7 +28,6 @@ class Meta extends Model
 
     /**
      * Fillable Model attributes
-     * 
      * @var array
      */
     protected $fillable = [
@@ -44,7 +39,6 @@ class Meta extends Model
 
     /**
      * Mutable Date Attributes
-     * 
      * @var array
      */
     protected $dates = [
@@ -54,7 +48,6 @@ class Meta extends Model
 
     /**
      * MorphTo Relationships
-     *
      * @var array
      */
     public $morphTo = [
@@ -63,11 +56,9 @@ class Meta extends Model
 
     /**
      * JSONable fields
-     * 
      * @var string[]
      */
     public $jsonable = [
         'value'
     ];
-
 }

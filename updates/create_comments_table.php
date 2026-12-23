@@ -1,4 +1,6 @@
-<?php namespace RatMD\BlogHub\Updates;
+<?php declare(strict_types=1);
+
+namespace RatMD\BlogHub\Updates;
 
 use Schema;
 use October\Rain\Database\Schema\Blueprint;
@@ -12,9 +14,10 @@ class CreateCommentsTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Create the comments table and add comment settings to blog posts.
+     * @return void
      */
-    public function up()
+    public function up(): void
     {
         if (!PluginManager::instance()->hasPlugin('RainLab.Blog')) {
             return;
@@ -24,7 +27,7 @@ class CreateCommentsTable extends Migration
             $table->engine = 'InnoDB';
 
             $table->increments('id');
-            $table->integer('post_id')->unsigned();
+            \RatMD\BlogHub\Classes\PostKey::add($table);
             $table->string('status', 32)->default('pending');
             $table->string('title', 128)->default('');
             $table->text('content');
@@ -53,9 +56,10 @@ class CreateCommentsTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Drop the comments table and remove the post comment settings.
+     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('ratmd_bloghub_comments');
 

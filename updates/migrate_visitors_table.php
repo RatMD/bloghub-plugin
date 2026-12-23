@@ -13,7 +13,8 @@ class MigrateVisitorsTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Add comment vote tracking to visitor records.
+     * @return void
      */
     public function up()
     {
@@ -24,7 +25,8 @@ class MigrateVisitorsTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Remove comment vote tracking from visitor records.
+     * @return void
      */
     public function down()
     {

@@ -23,10 +23,8 @@ use System\Classes\PluginBase;
 
 class Plugin extends PluginBase
 {
-    
     /**
      * Required Extensions
-     *
      * @var array
      */
     public $require = [
@@ -34,8 +32,7 @@ class Plugin extends PluginBase
     ];
 
     /**
-     * Returns information about this plugin.
-     *
+     * Return the plugin name, description and author details.
      * @return array
      */
     public function pluginDetails()
@@ -50,8 +47,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     * Register method, called when the plugin is first registered.
-     *
+     * Register post sorting by views, unique visitors and comment count.
      * @return void
      */
     public function register()
@@ -67,8 +63,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     * Boot method, called right before the request route.
-     *
+     * Extend the blog and backend with BlogHub fields, filters and event handlers.
      * @return void
      */
     public function boot()
@@ -218,17 +213,12 @@ class Plugin extends PluginBase
             }
 
             // Load theme configuration
-            $themeConfig = Theme::getActiveTheme()->getConfig();
-            $ratConfig = $themeConfig['ratmd.bloghub'] ?? [];
-            if (array_key_exists('parent', $themeConfig) && Theme::exists($themeConfig['parent'])) {
-                $temp = Theme::load($themeConfig['parent'])->getConfig()['ratmd.bloghub'] ?? [];
-                foreach ($temp AS $key => $val) {
-                    $ratConfig[$key] = $ratConfig[$key] ?? $val;
-                }
-            }
-            if (!empty($ratConfig['post'])) {
-                $config = array_merge($config, $ratConfig['post']);
-            }
+            $theme = Theme::getActiveTheme();
+            $config = array_replace_recursive(
+                $config,
+                $theme?->getParentTheme()?->getConfig()['ratmd.bloghub']['post'] ?? [],
+                $theme?->getConfig()['ratmd.bloghub']['post'] ?? []
+            );
 
             // Add Custom Meta Fields
             if (!empty($config)) {
@@ -307,8 +297,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     * Registers any front-end components implemented in this plugin.
-     *
+     * Map CMS component classes to their Twig aliases.
      * @return array
      */
     public function registerComponents()
@@ -322,12 +311,15 @@ class Plugin extends PluginBase
             \RatMD\BlogHub\Components\CommentList::class => 'bloghubCommentList',
             \RatMD\BlogHub\Components\CommentSection::class => 'bloghubCommentSection',
             \RatMD\BlogHub\Components\Tags::class => 'bloghubTags',
+            // Legacy aliases retained for 1.x layouts.
+            \RatMD\BlogHub\Components\DeprecatedAuthors::class => 'bloghubAuthorArchive',
+            \RatMD\BlogHub\Components\DeprecatedDates::class => 'bloghubDateArchive',
+            \RatMD\BlogHub\Components\DeprecatedTag::class => 'bloghubTagArchive',
         ];
     }
 
     /**
-     * Registers any backend permissions used by this plugin.
-     *
+     * Define the backend permissions for managing BlogHub.
      * @return array
      */
     public function registerPermissions()
@@ -363,8 +355,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     * Registers backend navigation items for this plugin.
-     *
+     * Leave top-level navigation to RainLab.Blog.
      * @return array
      */
     public function registerNavigation()
@@ -373,8 +364,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     * Registers settings navigation items for this plugin.
-     *
+     * Register the BlogHub settings pages.
      * @return array
      */
     public function registerSettings()
@@ -406,8 +396,7 @@ class Plugin extends PluginBase
     }
 
     /**
-     * Registers any report widgets provided by this package.
-     *
+     * Register the comment, post and statistics dashboard widgets.
      * @return array
      */
     public function registerReportWidgets()
@@ -437,5 +426,4 @@ class Plugin extends PluginBase
             ],
         ];
     }
-
 }

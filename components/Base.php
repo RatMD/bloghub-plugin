@@ -7,10 +7,8 @@ use Cms\Classes\Page;
 
 class Base extends ComponentBase
 {
-
     /**
-     * Declare Component Details
-     *
+     * Describe the BlogHub settings component in the CMS editor.
      * @return array
      */
     public function componentDetails()
@@ -22,9 +20,8 @@ class Base extends ComponentBase
     }
 
     /**
-     * Component Properties
-     *
-     * @return void
+     * Define archive page settings and behavior for the layout.
+     * @return array
      */
     public function defineProperties()
     {
@@ -75,9 +72,8 @@ class Base extends ComponentBase
     }
 
     /**
-     * Get available CMS Pages for Author Archive
-     *
-     * @return void
+     * List CMS pages available for author archives.
+     * @return array
      */
     public function getArchiveAuthorOptions()
     {
@@ -85,9 +81,8 @@ class Base extends ComponentBase
     }
 
     /**
-     * Get available CMS Pages for Date Archive
-     *
-     * @return void
+     * List CMS pages available for date archives.
+     * @return array
      */
     public function getArchiveDateOptions()
     {
@@ -95,9 +90,8 @@ class Base extends ComponentBase
     }
 
     /**
-     * Get available CMS Pages for Tag Archive
-     *
-     * @return void
+     * List CMS pages available for tag archives.
+     * @return array
      */
     public function getArchiveTagOptions()
     {
@@ -105,13 +99,11 @@ class Base extends ComponentBase
     }
 
     /**
-     * Initialize Component before any other bloghub component is executed.
-     *
+     * Expose the layout settings to BlogHub components and templates.
      * @return void
      */
     public function init()
     {
         $this->page['bloghub_config'] = $this->getProperties();
     }
-
 }

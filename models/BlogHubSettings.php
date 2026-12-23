@@ -12,12 +12,10 @@ use System\Classes\PluginManager;
 
 class BlogHubSettings extends Model
 {
-
     /**
-     * Default Settings
-     *
+     * Look up the default value for a BlogHub setting.
      * @param string $key
-     * @return mixed
+     * @return string|null
      */
     static public function defaultValue($key)
     {
@@ -44,28 +42,24 @@ class BlogHubSettings extends Model
 
     /**
      * Implement Interfaces
-     *
      * @var array
      */
     public $implement = ['System.Behaviors.SettingsModel'];
 
     /**
      * Settings Mode
-     *
      * @var string
      */
     public $settingsCode = 'ratmd_bloghub_core_settings';
 
     /**
      * Settings Fields
-     *
      * @var string
      */
     public $settingsFields = 'fields.yaml';
 
     /**
-     * Terms of Service Type Options
-     *
+     * List the available sources for the terms of service page.
      * @return array
      */
     public function getFormTosTypeOptions()
@@ -82,8 +76,7 @@ class BlogHubSettings extends Model
     }
 
     /**
-     * Terms of Service CMS Page Options
-     *
+     * List CMS pages available for the terms of service link.
      * @return array
      */
     public function getFormTosCmsPageOptions()
@@ -92,8 +85,7 @@ class BlogHubSettings extends Model
     }
 
     /**
-     * Terms of Service Page Options
-     *
+     * List static pages available for the terms of service link.
      * @return array
      */
     public function getFormTosStaticPageOptions()
@@ -103,8 +95,7 @@ class BlogHubSettings extends Model
     }
 
     /**
-     * Buils up the Terms of Service Label
-     *
+     * Link the bracketed text in the terms of service label to the selected page.
      * @return string
      */
     public function getTermsOfServiceLabel()
@@ -138,5 +129,4 @@ class BlogHubSettings extends Model
         // Return Label
         return $label;
     }
-
 }

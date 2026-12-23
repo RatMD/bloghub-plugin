@@ -7,10 +7,8 @@ use Backend\Classes\Controller;
 
 class Meta extends Controller
 {
-    
     /**
      * Implemented Interfaces
-     *
      * @var array
      */
     public $implement = [
@@ -19,22 +17,24 @@ class Meta extends Controller
     ];
 
     /**
-     * @var string formConfig file
+     * Form Configuration File
+     * @var string
      */
     public $formConfig = 'config_form.yaml';
 
     /**
-     * @var string listConfig file
+     * List Configuration File
+     * @var string
      */
     public $listConfig = 'config_list.yaml';
 
     /**
-     * __construct the controller
+     * Set the backend menu context for post metadata.
+     * @return void
      */
     public function __construct()
     {
         parent::__construct();
         BackendMenu::setContext('RatMD.BlogHub', 'bloghub', 'meta');
     }
-
 }

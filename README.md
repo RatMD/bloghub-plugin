@@ -1,57 +1,80 @@
-BlogHub - OctoberCMS Plugin
-===========================
-[![GitHub Release](https://img.shields.io/github/v/release/RatMD/bloghub-plugin?style=flat-square&label=Release)](https://github.com/RatMD/bloghub-plugin/releases)
-[![License](https://img.shields.io/github/license/RatMD/bloghub-plugin?style=flat-square&label=License)](https://github.com/RatMD/bloghub-plugin/tree/master?tab=MIT-1-ov-file#readme)
-![PHP Version](https://img.shields.io/badge/PHP-v8.0%2B-blue?style=flat-square&color=4f5b93&logo=php)
-![OctoberCMS Version](https://img.shields.io/badge/OctoberCMS-v3.1%2B-blue?style=flat-square&color=DB6B26&logo=october-cms)
+BlogHub - Comments, Tags and Archives for RainLab.Blog
+======================================================
 
-**BlogHub** enhances the [RainLab.Blog](https://octobercms.com/plugin/rainlab-blog) plugin for 
-OctoberCMS by introducing a variety of essential features that streamline blog management and 
-improve user experience. From moderatable comments to advanced tagging and custom meta fields, 
-BlogHub offers valuable tools for both content creators and developers. It also includes additional 
-archives, basic statistics, and more to give you deeper insights into your blog's performance.
+**BlogHub** extends RainLab.Blog for OctoberCMS with tools for editors and theme developers. Editors 
+can highlight topics with featured tags, moderate discussions and see which posts attract the most 
+readers.
 
-Although designed to integrate seamlessly with our custom OctoberCMS templates, **BlogHub** is fully 
-compatible with any OctoberCMS setup. Explore the documentation for detailed information on its 
-features and usage.
+Theme developers can define custom fields for individual themes and use them in Twig to display a 
+subtitle or choose an article layout. Ready-made CMS components let readers browse posts by author, 
+date or tag, whether you use NewsHub or build your own theme.
+
+- [Source Code](https://github.com/RatMD/bloghub-plugin)
+- [Documentation](https://docs.rat.md/bloghub-plugin)
+- [Demonstration](https://themes.rat.md/newshub)
+- [OctoberCMS Marketplace](https://octobercms.com/plugin/ratmd-bloghub)
 
 ## Features
-This is a brief overview of what **BlogHub** offers. For full details, please refer to the docs.
 
-- **Moderatable comments** with features like likes, dislikes, favorites, AJAX support, ...
-- **Customizable** global and theme-specific post **meta fields**
-- **Promotable** blog **tags** with title, description, and color options
-- **View** and **visitor counters** for individual blog posts
-- Additional **template components** for creating author, date, and tag archives
-- **Extended post model** with numerous extra values and properties
-- **Extended user model** also enhanced with additional values and properties
-- **Dashboard widgets** for managing comments, posts, and viewing statistics
-
-## Important Notes
-1. **Author Archive Pages:** BlogHub allows for the creation of author archive pages. We recommend 
-setting the "Author Slug" for each backend user to avoid exposing login names, which are used by 
-default. You can also disable the use of login names with the `[bloghubBase]` component as described 
-in the documentation.
-
-2. **Blog Comments:** For comment functionality, make sure the `{% framework %}` October-specific 
-Twig tag is added to your template layouts if not already present. We're working on an AJAX-less or 
-optional solution for a future update.
+- Moderate **threaded comments** with replies, votes and favorites.
+- Protect comment forms with a **honeypot and CAPTCHA**.
+- Define **custom post fields** globally or for individual themes.
+- Highlight **featured tags** with colors and descriptions.
+- Create **author, date and tag archives** with CMS components.
+- Track **views and visitors** for each post.
+- Review comments, posts and statistics in **dashboard widgets**.
+- Display **related or random posts** and links to adjacent articles.
+- Access **author profiles and post metadata** in Twig templates.
+- Free/To/Use - MIT Licensed and Open Source <3
 
 ## Requirements
-The optional plugins listed below extend existing features or provide additional functionalities for 
-the **BlogHub** plugin but are not mandatory. The only required extension is **RainLab.Blog**.
 
-**Required**
-- OctoberCMS v3.1+
-- PHP 8.0+
-- [Gregwar/Captcha](https://github.com/Gregwar/Captcha)
-- [RainLab.Blog](https://octobercms.com/plugin/rainlab-blog)
+BlogHub 1.5 is the final 1.x release and the last to support OctoberCMS 3.
 
-**Optional**
-- [RainLab.User](https://octobercms.com/plugin/rainlab-user)
-- [RainLab.Pages](https://octobercms.com/plugin/rainlab-pages)
-- [RainLab.Translate](https://octobercms.com/plugin/rainlab-translate)
+- PHP 8.0+ or the higher version required by your OctoberCMS installation
+- [OctoberCMS](https://octobercms.com/) 3.1+ or 4.x
+- [RainLab.Blog](https://octobercms.com/plugin/rainlab-blog) 1.x or 2.x
+- [Gregwar/Captcha](https://github.com/Gregwar/Captcha) `^1.2`, installed by Composer
 
-## Copyright
-Copyright © 2022 - 2024 rat.md. \
-Published under the MIT-License.
+Use RainLab.Blog 1.x on OctoberCMS 3. On OctoberCMS 4.2+, you can also use RainLab.Blog 2.x. See 
+the [upgrade notes](UPGRADE.md) for tested versions and replacements for deprecated methods and 
+components.
+
+### Supported Plugins
+
+RainLab.Blog is the only required OctoberCMS plugin. These plugins are optional.
+
+- [RainLab.User](https://octobercms.com/plugin/rainlab-user) 3.x for comments from signed-in members.
+- [RainLab.Pages](https://octobercms.com/plugin/rainlab-pages) 2.x or 3.x for linking to a static terms of service page. Pages 3.x requires OctoberCMS 4.4+.
+- [RainLab.Translate](https://octobercms.com/plugin/rainlab-translate) 2.x for multilingual sites.
+
+## Thanks to
+
+- [OctoberCMS](https://octobercms.com/) and [Laravel](https://laravel.com/) for the plugin framework, models and backend tools.
+- [RainLab.Blog](https://github.com/rainlab/blog-plugin) for the publishing tools that BlogHub extends.
+- [Twig](https://twig.symfony.com/) for rendering components and partials.
+- [Gregwar/Captcha](https://github.com/Gregwar/Captcha) for comment form verification.
+
+## Support
+
+The [BlogHub documentation](DOCS.md) covers components, model extensions and
+Twig examples. See the [NewsHub documentation](https://docs.rat.md/newshub)
+to learn how the demo theme uses BlogHub.
+
+**Author archives:** Set a public author slug for each backend user to keep
+login names out of archive URLs. You can also disable the login fallback in
+the `bloghubBase` component.
+
+**Comments:** Include `{% framework %}` in your layout so the comment form
+can submit AJAX requests.
+
+- [Report a bug or request a feature](https://github.com/RatMD/bloghub-plugin/issues)
+- [Read the changelog](CHANGELOG.md)
+- [Contact us by email](mailto:info@rat.md)
+
+## Copyright & License
+
+Published under the [MIT License](LICENSE.md). \
+Copyright © 2021 - 2026 Sam <sam@rat.md> (https://rat.md)
+
+rat.md is an open-source initiative by pytesNET.

@@ -9,18 +9,16 @@ use RainLab\Blog\Models\Post;
 
 class BlogHubBackendUser implements CallsAnyMethod
 {
-
     /**
      * User Model
-     *
      * @var User
      */
     protected User $model;
 
     /**
-     * Create a new BlogPost
-     *
+     * Wrap a backend user for access to public author details.
      * @param User $model
+     * @return void
      */
     public function __construct(User $model)
     {
@@ -28,11 +26,10 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Call Dynamic Property Method
-     *
+     * Resolve a dynamic author method to its getter.
      * @param string $method
-     * @param ?array $arguments
-     * @return void
+     * @param array $arguments
+     * @return mixed
      */
     public function __call($method, $arguments = [])
     {
@@ -46,8 +43,7 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Get current CMS Controller
-     *
+     * Return the active CMS controller, if available.
      * @return Controller|null
      */
     protected function getController(): ?Controller
@@ -56,8 +52,7 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Return Author Archive Page URL
-     *
+     * Build the author archive URL when a CMS layout is active.
      * @return string|null
      */
     public function getUrl()
@@ -74,8 +69,7 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Return Author Slug
-     *
+     * Return the public author slug or fall back to the login name.
      * @return string
      */
     public function getSlug()
@@ -88,8 +82,7 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Return Author Display Name
-     *
+     * Resolve the display name from the author profile, full name or login.
      * @return string
      */
     public function getDisplayName()
@@ -103,14 +96,13 @@ class BlogHubBackendUser implements CallsAnyMethod
             $name = $this->model->first_name;
         }
         if ($this->model->last_name) {
-            $name = ($this->model->last_name? ' ': '') . $this->model->first_name;
+            $name = trim($name . ' ' . $this->model->last_name);
         }
         return empty($name)? ucfirst($this->model->login): $name;
     }
 
     /**
-     * Return Author Display Name (alias)
-     *
+     * Return the author display name.
      * @return string
      */
     public function getDisplay()
@@ -119,9 +111,8 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Return Author About Me Text
-     *
-     * @return string
+     * Return the author biography.
+     * @return string|null
      */
     public function getAboutMe()
     {
@@ -129,9 +120,8 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Return Author About Me Text (alias)
-     *
-     * @return string
+     * Return the author biography through the short alias.
+     * @return string|null
      */
     public function getAbout()
     {
@@ -139,13 +129,11 @@ class BlogHubBackendUser implements CallsAnyMethod
     }
 
     /**
-     * Return Author Post Count
-     *
-     * @return string
+     * Count posts assigned to this author.
+     * @return int
      */
     public function getCount()
     {
         return Post::where('user_id', $this->model->id)->count();
     }
-
 }

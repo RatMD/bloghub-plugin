@@ -8,31 +8,26 @@ use RainLab\Blog\Models\Post;
 
 class PostsByDate extends Posts
 {
-
     /**
      * Post Date Archive array
-     *
      * @var array
      */
     public $date = [];
 
     /**
      * Post Date Archive Type 
-     *
      * @var ?string
      */
     public $dateType = null;
 
     /**
      * Formatted Date Archive String
-     *
      * @var string
      */
     public $dateFormat = '';
 
     /**
-     * Declare Component Details
-     *
+     * Describe the date archive in the CMS editor.
      * @return array
      */
     public function componentDetails()
@@ -44,9 +39,8 @@ class PostsByDate extends Posts
     }
 
     /**
-     * Component Properties
-     *
-     * @return void
+     * Define the date filter and archive options.
+     * @return array
      */
     public function defineProperties()
     {
@@ -62,8 +56,7 @@ class PostsByDate extends Posts
     }
 
     /**
-     * Get BlogHub Layout Configuration
-     *
+     * Merge the date archive defaults with the layout settings.
      * @return array
      */
     protected function getBlogHubConfig()
@@ -85,9 +78,8 @@ class PostsByDate extends Posts
     }
 
     /**
-     * Run Component
-     * 
-     * @return mixed
+     * Load the date archive and handle invalid dates or page numbers.
+     * @return \Symfony\Component\HttpFoundation\Response|null
      */
     public function onRun()
     {
@@ -131,9 +123,8 @@ class PostsByDate extends Posts
     }
 
     /**
-     * List Posts
-     *
-     * @return mixed
+     * Paginate posts published during the selected period.
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
     protected function listPosts()
     {
@@ -198,9 +189,8 @@ class PostsByDate extends Posts
     }
     
     /**
-     * Load & Validate Date
-     *
-     * @return array
+     * Parse the archive date and identify the period it covers.
+     * @return array{0: array|null, 1: string|null}
      */
     protected function loadDate()
     {
@@ -263,10 +253,9 @@ class PostsByDate extends Posts
     }
 
     /**
-     * Format Date
-     *
+     * Format a day, week, month or year for the archive heading.
      * @param array $date
-     * @return void
+     * @return string
      */
     protected function formatDate(array $date)
     {
@@ -282,5 +271,4 @@ class PostsByDate extends Posts
             return $date['year'];
         }
     }
-
 }

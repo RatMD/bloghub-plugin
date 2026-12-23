@@ -11,10 +11,8 @@ use RainLab\Blog\Models\Post;
 
 class PostsList extends ReportWidgetBase
 {
-
     /**
-     * Initialize the widget, called by the constructor and free from its parameters.
-     * 
+     * Initialize the post list widget without additional setup.
      * @return void
      */
     public function init()
@@ -22,9 +20,8 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * Initialize the properties of this widget.
-     * 
-     * @return void
+     * Define the post list settings and default sort order.
+     * @return array
      */
     public function defineProperties()
     {
@@ -45,9 +42,8 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * Get Post Page Dropdown Options
-     *
-     * @return mixed
+     * List CMS pages available for individual posts.
+     * @return array
      */
     public function getPostPageOptions()
     {
@@ -55,9 +51,8 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * Get Post Page Dropdown Options
-     *
-     * @return mixed
+     * List the available post sorting options.
+     * @return array
      */
     public function getDefaultOrderOptions()
     {
@@ -69,9 +64,7 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * Adds widget specific asset files. Use $this->addJs() and $this->addCss()
-     * to register new assets to include on the page.
-     * 
+     * Use the default dashboard assets for the post list.
      * @return void
      */
     protected function loadAssets()
@@ -80,10 +73,9 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * Get Posts
-     *
+     * Load up to ten posts in the requested order and set their links.
      * @param string $order
-     * @return mixed
+     * @return \Illuminate\Support\Collection
      */
     protected function getPosts($order)
     {
@@ -116,9 +108,8 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * Renders the widget's primary contents.
-     * 
-     * @return string HTML markup supplied by this widget.
+     * Render the post list widget.
+     * @return string
      */
     public function render()
     {
@@ -144,9 +135,8 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * AJAX Handler - Change Posts List
-     *
-     * @return void
+     * Refresh the post list after a sort order change.
+     * @return array
      */
     public function onChangePostList()
     {
@@ -163,5 +153,4 @@ class PostsList extends ReportWidgetBase
             ])
         ];
     }
-
 }

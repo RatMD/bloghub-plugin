@@ -7,24 +7,20 @@ use RainLab\Blog\Models\Post;
 
 class Visitor extends Model
 {
-
     /**
      * Table associated with this Model
-     * 
      * @var string
      */
     public $table = 'ratmd_bloghub_visitors';
 
     /**
      * Enable Modal Timestamps
-     *
      * @var boolean
      */
     public $timestamps = true;
 
     /**
      * Guarded Model attributes
-     * 
      * @var array
      */
     protected $guarded = [
@@ -33,7 +29,6 @@ class Visitor extends Model
 
     /**
      * Fillable Model attributes
-     * 
      * @var array
      */
     protected $fillable = [
@@ -42,7 +37,6 @@ class Visitor extends Model
 
     /**
      * JSONable Model attributes
-     * 
      * @var array
      */
     protected $jsonable = [
@@ -52,8 +46,7 @@ class Visitor extends Model
     ];
 
     /**
-     * Get Current Visitor
-     *
+     * Find or create the visitor record for the current request.
      * @return Visitor
      */
     static public function currentUser()
@@ -65,10 +58,9 @@ class Visitor extends Model
     }
 
     /**
-     * Check if user has seen
-     *
-     * @param Post|int The desired Post model or Post id to check.
-     * @return boolean
+     * Check whether the visitor has viewed a post.
+     * @param Post|int $post
+     * @return bool
      */
     public function hasSeen($post)
     {
@@ -85,10 +77,9 @@ class Visitor extends Model
     }
 
     /**
-     * Mark a Post as Seen
-     *
-     * @param Post|int The desired Post model or Post id to check.
-     * @return boolean
+     * Mark a post as seen unless the visitor has already viewed it.
+     * @param Post|int $post
+     * @return bool
      */
     public function markAsSeen($post)
     {
@@ -111,10 +102,9 @@ class Visitor extends Model
     }
 
     /**
-     * Get Comment Vote Status
-     *
+     * Look up the visitor's vote on a comment.
      * @param Comment|int $comment
-     * @return ?string
+     * @return 'like'|'dislike'|null
      */
     public function getCommentVote($comment)
     {
@@ -134,8 +124,7 @@ class Visitor extends Model
     }
 
     /**
-     * Add Comment Like
-     *
+     * Record a like for the visitor.
      * @param Comment|int $comment
      * @return bool
      */
@@ -160,8 +149,7 @@ class Visitor extends Model
     }
 
     /**
-     * Remove Comment Like
-     *
+     * Remove the visitor's like from a comment.
      * @param Comment|int $comment
      * @return bool
      */
@@ -185,8 +173,7 @@ class Visitor extends Model
     }
 
     /**
-     * Add Comment Dislike
-     *
+     * Record a dislike for the visitor.
      * @param Comment|int $comment
      * @return bool
      */
@@ -211,8 +198,7 @@ class Visitor extends Model
     }
 
     /**
-     * Remove Comment Dislike
-     *
+     * Remove the visitor's dislike from a comment.
      * @param Comment|int $comment
      * @return bool
      */
@@ -234,5 +220,4 @@ class Visitor extends Model
             return $this->save();
         }
     }
-
 }

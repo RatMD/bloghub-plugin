@@ -8,7 +8,6 @@ use RainLab\Blog\Models\Post;
 
 class PostsByAuthor extends Posts
 {
-
     /**
      * The post list filtered by this author model.
      *
@@ -17,8 +16,7 @@ class PostsByAuthor extends Posts
     public $author = null;
 
     /**
-     * Declare Component Details
-     *
+     * Describe the author archive in the CMS editor.
      * @return array
      */
     public function componentDetails()
@@ -30,9 +28,8 @@ class PostsByAuthor extends Posts
     }
 
     /**
-     * Component Properties
-     *
-     * @return void
+     * Define the author filter and archive options.
+     * @return array
      */
     public function defineProperties()
     {
@@ -48,8 +45,7 @@ class PostsByAuthor extends Posts
     }
 
     /**
-     * Get BlogHub Layout Configuration
-     *
+     * Merge the author archive defaults with the layout settings.
      * @return array
      */
     protected function getBlogHubConfig()
@@ -71,9 +67,8 @@ class PostsByAuthor extends Posts
     }
 
     /**
-     * Run Component
-     * 
-     * @return mixed
+     * Load the author archive or show the error page for an unknown author.
+     * @return \Symfony\Component\HttpFoundation\Response|null
      */
     public function onRun()
     {
@@ -88,9 +83,8 @@ class PostsByAuthor extends Posts
     }
 
     /**
-     * List Posts
-     *
-     * @return mixed
+     * Paginate posts by the selected author.
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
     protected function listPosts()
     {
@@ -136,8 +130,7 @@ class PostsByAuthor extends Posts
     }
     
     /**
-     * Load Author.
-     *
+     * Find an author by public slug or by login when allowed.
      * @return BackendUser|null
      */
     protected function loadAuthor()
@@ -162,5 +155,4 @@ class PostsByAuthor extends Posts
 
         return $user;
     }
-
 }

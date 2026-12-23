@@ -10,17 +10,14 @@ use RatMD\BlogHub\Models\Comment;
 
 class CommentList extends ComponentBase
 {
-
     /**
      * Comments Collection
-     *
      * @var mixed
      */
     protected $comments = [];
 
     /**
-     * Declare Component Details
-     *
+     * Describe the comment list in the CMS editor.
      * @return array
      */
     public function componentDetails()
@@ -32,8 +29,7 @@ class CommentList extends ComponentBase
     }
 
     /**
-     * Define Component Properties
-     *
+     * Define comment filters, sorting and post links.
      * @return array
      */
     public function defineProperties()
@@ -82,9 +78,8 @@ class CommentList extends ComponentBase
     }
 
     /**
-     * Get Post Page Dropdown Options
-     *
-     * @return void
+     * List CMS pages available for individual posts.
+     * @return array
      */
     public function getPostPageOptions()
     {
@@ -92,8 +87,7 @@ class CommentList extends ComponentBase
     }
 
     /**
-     * Get Sort Order Dropdown Options
-     *
+     * List the available comment sorting options.
      * @return array
      */
     public function getSortOrderOptions()
@@ -109,9 +103,8 @@ class CommentList extends ComponentBase
     }
 
     /**
-     * Run Component
-     *
-     * @return mixed
+     * Make the filtered comment list available to the page.
+     * @return void
      */
     public function onRun()
     {
@@ -119,9 +112,8 @@ class CommentList extends ComponentBase
     }
 
     /**
-     * Get Post Ids
-     *
-     * @return array
+     * Resolve excluded post IDs and slugs to numeric IDs.
+     * @return int[]
      */
     protected function getPostIds()
     {
@@ -144,9 +136,8 @@ class CommentList extends ComponentBase
     }
 
     /**
-     * List Comments
-     *
-     * @return void
+     * Load approved comments using the configured filters and post links.
+     * @return \Illuminate\Support\Collection
      */
     protected function listComments()
     {
@@ -191,5 +182,4 @@ class CommentList extends ComponentBase
             $item->post->setUrl($postPage, $ctrl);
         });
     }
-
 }

@@ -12,7 +12,8 @@ class MigrateSettingsTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Move existing BlogHub settings to the metadata settings key.
+     * @return void
      */
     public function up()
     {
@@ -26,7 +27,8 @@ class MigrateSettingsTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Remove the new settings and restore the original metadata settings key.
+     * @return void
      */
     public function down()
     {

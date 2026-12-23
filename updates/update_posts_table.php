@@ -14,7 +14,8 @@ class CreateViewsTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Add total and unique view counters to blog posts.
+     * @return void
      */
     public function up()
     {
@@ -29,7 +30,8 @@ class CreateViewsTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Remove total and unique view counters from blog posts.
+     * @return void
      */
     public function down()
     {

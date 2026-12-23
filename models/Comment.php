@@ -17,21 +17,18 @@ class Comment extends Model
 
     /**
      * Table associated with this Model
-     * 
      * @var string
      */
     public $table = 'ratmd_bloghub_comments';
 
     /**
      * Enable Modal Timestamps
-     *
      * @var boolean
      */
     public $timestamps = true;
 
     /**
      * Guarded Model attributes
-     * 
      * @var array
      */
     protected $guarded = [
@@ -40,7 +37,6 @@ class Comment extends Model
 
     /**
      * Fillable Model attributes
-     * 
      * @var array
      */
     protected $fillable = [
@@ -121,8 +117,7 @@ class Comment extends Model
     ];
 
     /**
-     * Get Status Options
-     *
+     * List the available moderation statuses.
      * @return array
      */
     public function getStatusOptions()
@@ -136,8 +131,7 @@ class Comment extends Model
     }
 
     /**
-     * [HOOK] - Before Save Event Listener
-     *
+     * Synchronize moderation timestamps with the comment status.
      * @return void
      */
     public function beforeSave()
@@ -162,8 +156,8 @@ class Comment extends Model
     }
 
     /**
-     * [SETTER] Comment Content
-     *
+     * Store the original comment and its sanitized HTML.
+     * @param string $content
      * @return void
      */
     public function setContentAttribute(string $content)
@@ -173,8 +167,7 @@ class Comment extends Model
     }
 
     /**
-     * [GETTER] Comment Content, depending on the set option
-     *
+     * Render the comment according to the Markdown setting.
      * @return string
      */
     public function getCommentContentAttribute(): string
@@ -187,8 +180,17 @@ class Comment extends Model
     }
 
     /**
-     * [GETTER] Get Author [GR]avatar
-     *
+     * Return the rendered comment for legacy templates.
+     * @deprecated Use comment_content before upgrading to BlogHub 2.0.
+     * @return string
+     */
+    public function getRenderContentAttribute(): string
+    {
+        return $this->getCommentContentAttribute();
+    }
+
+    /**
+     * Build the avatar URL for a registered or guest author.
      * @param int $size
      * @return string
      */
@@ -210,8 +212,7 @@ class Comment extends Model
     }
 
     /**
-     * [GETTER] Authors display name, depending on the author type
-     *
+     * Resolve the name of the comment author or the guest label.
      * @return string
      */
     public function getDisplayNameAttribute(): string
@@ -220,7 +221,7 @@ class Comment extends Model
             return $this->author;
         } else if ($this->author_id) {
             if ($this->author_table === 'Backend\Models\User') {
-                return $this->authorable->bloghub_display();
+                return $this->authorable->bloghub->getDisplay();
             } else {
                 return $this->authorable->username;
             }
@@ -230,8 +231,7 @@ class Comment extends Model
     }
 
     /**
-     * [GETTER] Formatted published ago date/time.
-     *
+     * Format the comment timestamp as a relative or absolute date.
      * @return string
      */
     public function getPublishedAgoAttribute(): string
@@ -260,9 +260,8 @@ class Comment extends Model
     }
 
     /**
-     * [GETTER] Check if current user already liked this comment.
-     *
-     * @return boolean
+     * Check whether the current visitor likes this comment.
+     * @return bool
      */
     public function getCurrentLikesAttribute(): bool
     {
@@ -271,9 +270,8 @@ class Comment extends Model
     }
 
     /**
-     * [GETTER] Check if current user already disliked this comment.
-     *
-     * @return boolean
+     * Check whether the current visitor dislikes this comment.
+     * @return bool
      */
     public function getCurrentDislikesAttribute(): bool
     {
@@ -282,8 +280,7 @@ class Comment extends Model
     }
 
     /**
-     * [ACTION] Like a Comment
-     *
+     * Record a like and remove any previous dislike by this visitor.
      * @return bool
      */
     public function like(): bool
@@ -309,8 +306,7 @@ class Comment extends Model
     }
 
     /**
-     * [ACTION] Dislike A Comment
-     *
+     * Record a dislike and remove any previous like by this visitor.
      * @return bool
      */
     public function dislike()
@@ -336,10 +332,9 @@ class Comment extends Model
     }
 
     /**
-     * [ACTION] Change comment status
-     *
+     * Save the requested moderation status.
      * @param string $status
-     * @return boolean
+     * @return bool
      */
     public function changeStatus(string $status): bool
     {
@@ -350,9 +345,8 @@ class Comment extends Model
     }
 
     /**
-     * [ACTION] Approve
-     * 
-     * @return boolean
+     * Approve the comment.
+     * @return bool
      */
     public function approve(): bool
     {
@@ -360,9 +354,8 @@ class Comment extends Model
     }
     
     /**
-     * [ACTION] Reject Comment
-     * 
-     * @return boolean
+     * Reject the comment.
+     * @return bool
      */
     public function reject(): bool
     {
@@ -370,13 +363,11 @@ class Comment extends Model
     }
 
     /**
-     * [ACTION] Mark Comment as spam
-     * 
-     * @return boolean
+     * Mark the comment as spam.
+     * @return bool
      */
     public function spam(): bool
     {
         return $this->changeStatus('spam');
     }
-
 }

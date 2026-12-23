@@ -14,7 +14,8 @@ class CreateMetaTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Create the table for custom metadata.
+     * @return void
      */
     public function up()
     {
@@ -37,7 +38,8 @@ class CreateMetaTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Drop the custom metadata table.
+     * @return void
      */
     public function down()
     {

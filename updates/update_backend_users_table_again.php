@@ -14,7 +14,8 @@ class UpdateBackendUsersTableAgain extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Add an author biography to backend users.
+     * @return void
      */
     public function up()
     {
@@ -24,7 +25,8 @@ class UpdateBackendUsersTableAgain extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Remove the author biography from backend users.
+     * @return void
      */
     public function down()
     {

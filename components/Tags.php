@@ -10,20 +10,19 @@ class Tags extends ComponentBase
 {
     /**
      * A collection of tags to display
-     *
      * @var Collection
      */
     public $tags;
 
     /**
+     * 
      * @var string Reference to the page name for linking to categories.
      */
     public $tagPage;
 
     /**
-     * Component Details
-     *
-     * @return void
+     * Describe the tag list in the CMS editor.
+     * @return array
      */
     public function componentDetails()
     {
@@ -34,9 +33,8 @@ class Tags extends ComponentBase
     }
 
     /**
-     * Component Properties
-     *
-     * @return void
+     * Define tag list options and archive links.
+     * @return array
      */
     public function defineProperties()
     {
@@ -66,9 +64,8 @@ class Tags extends ComponentBase
     }
 
     /**
-     * Get Tag Page Option
-     *
-     * @return void
+     * List CMS pages available for tag archives.
+     * @return array
      */
     public function getTagPageOptions()
     {
@@ -76,8 +73,7 @@ class Tags extends ComponentBase
     }
 
     /**
-     * Run
-     *
+     * Expose the tags and their destination page to the template.
      * @return void
      */
     public function onRun()
@@ -87,9 +83,8 @@ class Tags extends ComponentBase
     }
 
     /**
-     * Load popular tags
-     *
-     * @return mixed
+     * Load up to five tags by post count and set their archive URLs.
+     * @return \Illuminate\Support\Collection
      */
     protected function listTags()
     {
@@ -106,5 +101,4 @@ class Tags extends ComponentBase
 
         return $query->get()->each(fn ($tag) => $tag->setUrl($this->tagPage, $this->controller));
     }
-
 }

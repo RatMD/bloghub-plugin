@@ -12,7 +12,8 @@ class AlterTableMetaChangeMetableId extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Allow metadata without an associated record ID.
+     * @return void
      */
     public function up()
     {
@@ -26,7 +27,8 @@ class AlterTableMetaChangeMetableId extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Leave the nullable metadata reference unchanged on rollback.
+     * @return void
      */
     public function down()
     {

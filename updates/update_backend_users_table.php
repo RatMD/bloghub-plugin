@@ -14,7 +14,8 @@ class UpdateBackendUsersTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Add public display names and author slugs to backend users.
+     * @return void
      */
     public function up()
     {
@@ -25,7 +26,8 @@ class UpdateBackendUsersTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Remove public display names and author slugs from backend users.
+     * @return void
      */
     public function down()
     {

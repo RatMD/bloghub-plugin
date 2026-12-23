@@ -7,10 +7,8 @@ use RainLab\Blog\Models\Post;
 
 class PostsByCommentCount extends Posts
 {
-
     /**
-     * Declare Component Details
-     *
+     * Describe the comment count ranking in the CMS editor.
      * @return array
      */
     public function componentDetails()
@@ -22,9 +20,8 @@ class PostsByCommentCount extends Posts
     }
 
     /**
-     * Component Properties
-     *
-     * @return void
+     * Define the options for posts ranked by comment count.
+     * @return array
      */
     public function defineProperties()
     {
@@ -34,9 +31,8 @@ class PostsByCommentCount extends Posts
     }
 
     /**
-     * Run Component
-     * 
-     * @return mixed
+     * Load posts ranked by comment count.
+     * @return \Illuminate\Http\RedirectResponse|null
      */
     public function onRun()
     {
@@ -44,9 +40,8 @@ class PostsByCommentCount extends Posts
     }
 
     /**
-     * List Posts
-     *
-     * @return mixed
+     * Paginate posts in descending order of comment count.
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
     protected function listPosts()
     {
@@ -88,5 +83,4 @@ class PostsByCommentCount extends Posts
 
         return $posts;
     }
-
 }

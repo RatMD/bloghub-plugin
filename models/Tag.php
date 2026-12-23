@@ -11,21 +11,18 @@ class Tag extends Model
 
     /**
      * Table associated with this Model
-     * 
      * @var string
      */
     public $table = 'ratmd_bloghub_tags';
 
     /**
      * Enable Modal Timestamps
-     *
      * @var boolean
      */
     public $timestamps = true;
 
     /**
      * Guarded Model attributes
-     * 
      * @var array
      */
     protected $guarded = [
@@ -34,7 +31,6 @@ class Tag extends Model
 
     /**
      * Fillable Model attributes
-     * 
      * @var array
      */
     protected $fillable = [
@@ -47,7 +43,6 @@ class Tag extends Model
 
     /**
      * Model Validation Rules
-     * 
      * @var array
      */
     public $rules = [
@@ -56,7 +51,6 @@ class Tag extends Model
 
     /**
      * Mutable Date Attributes
-     * 
      * @var array
      */
     protected $dates = [
@@ -66,7 +60,6 @@ class Tag extends Model
 
     /**
      * BelongsToMany Relationships
-     *
      * @var array
      */
     public $belongsToMany = [
@@ -84,8 +77,7 @@ class Tag extends Model
     ];
 
     /**
-     * Hook - Before Model is createds
-     *
+     * Fill in the missing tag title and normalize the slug.
      * @return void
      */
     public function beforeCreate()
@@ -95,11 +87,10 @@ class Tag extends Model
     }
 
     /**
-     * Sets the "url" attribute with a URL to this object.
-     * 
+     * Build and store the tag archive URL.
      * @param string $pageName
-     * @param Controller $controller
-     * @param array $params Override request URL parameters
+     * @param \Cms\Classes\Controller $controller
+     * @param array $params Overrides for the tag ID and slug.
      * @return string
      */
     public function setUrl($pageName, $controller, $params = [])
@@ -113,13 +104,11 @@ class Tag extends Model
     }
 
     /**
-     * Get Posts Count Value
-     *
+     * Count the posts associated with this tag.
      * @return int
      */
     public function getPostCountAttribute()
     {
         return optional($this->posts_count->first())->count ?? 0;
     }
-
 }

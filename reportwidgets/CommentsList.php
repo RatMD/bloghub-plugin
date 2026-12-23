@@ -13,10 +13,8 @@ use RatMD\BlogHub\Models\Comment;
 
 class CommentsList extends ReportWidgetBase
 {
-
     /**
-     * Initialize the widget, called by the constructor and free from its parameters.
-     * 
+     * Initialize the comments widget without additional setup.
      * @return void
      */
     public function init()
@@ -24,9 +22,8 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * Initialize the properties of this widget.
-     * 
-     * @return void
+     * Define settings for the comment moderation widget.
+     * @return array
      */
     public function defineProperties()
     {
@@ -52,9 +49,8 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * Get Post Page Dropdown Options
-     *
-     * @return mixed
+     * List CMS pages available for individual posts.
+     * @return array
      */
     public function getPostPageOptions()
     {
@@ -62,9 +58,7 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * Adds widget specific asset files. Use $this->addJs() and $this->addCss()
-     * to register new assets to include on the page.
-     * 
+     * Load the comment moderation widget stylesheet.
      * @return void
      */
     protected function loadAssets()
@@ -73,9 +67,8 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * Renders the widget's primary contents.
-     * 
-     * @return string HTML markup supplied by this widget.
+     * Render the comment moderation widget.
+     * @return string
      */
     public function render()
     {
@@ -116,8 +109,7 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * AJAX Handler - Change Comments List Tab
-     *
+     * Refresh the comment list for the selected moderation tab.
      * @return array
      */
     public function onChangeTab()
@@ -151,8 +143,7 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * AJAX Handler - Change Focued Comment
-     *
+     * Display the selected comment and refresh the list.
      * @return array
      */
     public function onChangeComment()
@@ -185,9 +176,9 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * AJAX Handler - Change Comment Status
-     *
+     * Change the moderation status and refresh the widget.
      * @return array
+     * @throws AjaxException If the status change is invalid, denied or unsuccessful.
      */
     public function onChangeStatus()
     {
@@ -242,5 +233,4 @@ class CommentsList extends ReportWidgetBase
             ])
         ];
     }
-
 }

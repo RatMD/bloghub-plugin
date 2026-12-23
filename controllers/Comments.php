@@ -7,10 +7,8 @@ use Backend\Classes\Controller;
 
 class Comments extends Controller
 {
-
     /**
      * Implemented Interfaces
-     *
      * @var array
      */
     public $implement = [
@@ -20,25 +18,23 @@ class Comments extends Controller
 
     /**
      * Form Configuration File
-     * 
      * @var string
      */
     public $formConfig = 'config_form.yaml';
 
     /**
      * List Configuration File
-     * 
      * @var string
      */
     public $listConfig = 'config_list.yaml';
 
     /**
-     * __construct the controller
+     * Set the backend menu context for comment moderation.
+     * @return void
      */
     public function __construct()
     {
         parent::__construct();
         BackendMenu::setContext('RainLab.Blog', 'blog', 'ratmd_bloghub_comments');
     }
-    
 }

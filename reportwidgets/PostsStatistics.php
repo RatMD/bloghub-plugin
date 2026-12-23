@@ -10,10 +10,8 @@ use RainLab\Blog\Models\Post;
 
 class PostsStatistics extends ReportWidgetBase
 {
-
     /**
-     * Initialize the widget, called by the constructor and free from its parameters.
-     * 
+     * Initialize the statistics widget without additional setup.
      * @return void
      */
     public function init()
@@ -21,9 +19,8 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * Initialize the properties of this widget.
-     * 
-     * @return void
+     * Define the settings for the post statistics widget.
+     * @return array
      */
     public function defineProperties()
     {
@@ -38,8 +35,7 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * Get Default Date Range Options
-     *
+     * List the available reporting periods.
      * @return array
      */
     public function getDefaultdateRangeOptions()
@@ -55,9 +51,7 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * Adds widget specific asset files. Use $this->addJs() and $this->addCss()
-     * to register new assets to include on the page.
-     * 
+     * Use the default dashboard assets for post statistics.
      * @return void
      */
     protected function loadAssets()
@@ -66,8 +60,8 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * Get Published Post Statistics
-     *
+     * Count published posts by time interval.
+     * @param string $range Relative interval such as "14 days".
      * @return array
      */
     protected function getPublishedStatistics($range)
@@ -106,9 +100,8 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * Get General Post Statistics
-     *
-     * @param string The desired range
+     * Group views and unique visits by post publication interval.
+     * @param string $range Relative interval such as "14 days".
      * @return array
      */
     protected function getGeneralStatistics($range)
@@ -147,9 +140,8 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * Renders the widget's primary contents.
-     * 
-     * @return string HTML markup supplied by this widget.
+     * Render the post statistics widget.
+     * @return string
      */
     public function render()
     {
@@ -171,8 +163,7 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * AJAX Handler - Change Date Ramge
-     *
+     * Refresh both statistics charts for the selected period.
      * @return array
      */
     public function onChangeRange()
@@ -193,5 +184,4 @@ class PostsStatistics extends ReportWidgetBase
             ])
         ];
     }
-
 }

@@ -14,9 +14,10 @@ class CreateTagsTable extends Migration
 {
 
     /**
-     * @inheritDoc
+     * Create the tag and post association tables.
+     * @return void
      */
-    public function up()
+    public function up(): void
     {
         if (!PluginManager::instance()->hasPlugin('RainLab.Blog')) {
             return;
@@ -38,7 +39,7 @@ class CreateTagsTable extends Migration
             $table->engine = 'InnoDB';
             
             $table->integer('tag_id')->unsigned();
-            $table->integer('post_id')->unsigned();
+            \RatMD\BlogHub\Classes\PostKey::add($table);
 
             $table->primary(['tag_id', 'post_id']);
             $table->foreign('tag_id')->references('id')->on('ratmd_bloghub_tags')->onDelete('cascade');
@@ -47,9 +48,10 @@ class CreateTagsTable extends Migration
     }
 
     /**
-     * @inheritDoc
+     * Drop the post associations and tags.
+     * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('ratmd_bloghub_tags_posts');
         Schema::dropIfExists('ratmd_bloghub_tags');

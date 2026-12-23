@@ -20,24 +20,20 @@ use System\Classes\VersionManager;
 
 class CommentSection extends ComponentBase
 {
-
     /**
      * Current Post
-     *
      * @var ?Post
      */
     protected $post = null;
 
     /**
      * BlogHub Settings
-     *
      * @var ?BlogHubSettings
      */
     protected $bloghubSettings = null;
 
     /**
-     * Declare Component Details
-     *
+     * Describe the comment section in the CMS editor.
      * @return array
      */
     public function componentDetails()
@@ -49,8 +45,7 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Define Component Properties
-     *
+     * Define the post, pagination, sorting and reply settings.
      * @return array
      */
     public function defineProperties()
@@ -128,10 +123,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Get BlogHub Settings
-     *
+     * Read a comment setting or fall back to its default.
      * @param string $key
-     * @param mixed $default
      * @return mixed
      */
     protected function config(string $key)
@@ -143,8 +136,7 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Get Sort Order Dropdown Options
-     *
+     * List the available comment sorting options.
      * @return array
      */
     public function getSortOrderOptions()
@@ -160,8 +152,7 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Get Current Post
-     *
+     * Find the post identified by the configured slug.
      * @return Post|null
      */
     protected function getPost()
@@ -192,9 +183,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Get Comment List
-     *
-     * @return void
+     * Paginate comments visible to the current visitor.
+     * @return LengthAwarePaginator
      */
     protected function getComments()
     {
@@ -265,9 +255,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Get Current User
-     *
-     * @return RainLab\User\Models\User|Backend\Models\User|null
+     * Resolve the signed-in user, preferring the backend session.
+     * @return \Backend\Models\User|\RainLab\User\Models\User|null
      */
     protected function getCurrentUser()
     {
@@ -281,9 +270,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Get Frontend User (when RainLab.User is installed)
-     *
-     * @return ?RainLab\User\Models\User
+     * Return the signed-in frontend user when RainLab.User is available.
+     * @return \RainLab\User\Models\User|null
      */
     protected function getFrontendUser()
     {
@@ -304,9 +292,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Get Backend User
-     *
-     * @return ?Backend\Models\User
+     * Return the signed-in backend user, if any.
+     * @return \Backend\Models\User|null
      */
     protected function getBackendUser()
     {
@@ -318,9 +305,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Check if someone is logged in
-     *
-     * @return boolean
+     * Check whether a frontend or backend user is signed in.
+     * @return bool
      */
     protected function isSomeoneLoggedIn()
     {
@@ -328,9 +314,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Run Component
-     *
-     * @return mixed
+     * Prepare the comment list, form and assets for the current post.
+     * @return void
      */
     public function onRun()
     {
@@ -370,8 +355,7 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Prepare Page Variables
-     *
+     * Set comment visibility, voting and form options for this post.
      * @param Post $post
      * @return void
      */
@@ -475,9 +459,8 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Vertify CSRF and Session Token
-     *
-     * @return void
+     * Check the request token against the current session.
+     * @return bool
      */
     protected function verifyCsrfToken()
     {
@@ -503,13 +486,12 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Verify Comment Validation Code
-     *
+     * Validate the form code and identify the required spam checks.
      * @param string $code
      * @param string $time
-     * @param boolean $hasCaptcha
-     * @param boolean $hasHoneypot
-     * @return boolean
+     * @param bool $hasCaptcha Set to true when CAPTCHA verification is required.
+     * @param bool $hasHoneypot Set to true when the honeypot is required.
+     * @return bool
      */
     protected function verifyValidationCode(string $code, string $time, bool &$hasCaptcha, bool &$hasHoneypot)
     {
@@ -537,9 +519,9 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * Validate AJAX Method
-     * 
+     * Resolve the comment targeted by an AJAX request.
      * @return Comment
+     * @throws AjaxException If the post or comment is missing or invalid.
      */
     protected function validateAjaxMethod()
     {
@@ -561,9 +543,9 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * AJAX Handler - Change Comment Status (approve, reject, spam, favorite)
-     *
+     * Apply a moderation action and return the updated comment markup.
      * @return array
+     * @throws AjaxException If the action is invalid, denied or unsuccessful.
      */
     public function onChangeStatus()
     {
@@ -626,9 +608,9 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * AJAX Handler - Change Comment Vote (like, dislike)
-     *
+     * Record a vote and return the updated comment markup.
      * @return array
+     * @throws AjaxException If voting is disabled, denied or unsuccessful.
      */
     public function onVote()
     {
@@ -663,9 +645,9 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * AJAX Handler - Create a new Reply
-     *
+     * Prepare the reply form for the selected comment.
      * @return array
+     * @throws AjaxException If replies are disabled or access is denied.
      */
     public function onCreateReply()
     {
@@ -693,8 +675,7 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * AJAX Handler - Cancel current Reply
-     *
+     * Restore the submit button label after cancelling a reply.
      * @return array
      */
     public function onCancelReply()
@@ -705,8 +686,7 @@ class CommentSection extends ComponentBase
     }
     
     /**
-     * AJAX Handler - Reload Captcha
-     *
+     * Replace the session CAPTCHA and return its image.
      * @return array
      */
     public function onReloadCaptcha()
@@ -721,9 +701,9 @@ class CommentSection extends ComponentBase
     }
 
     /**
-     * AJAX Handler - Write a new Comment or Reply
-     *
-     * @return mixed
+     * Validate and save a comment or reply and refresh the comment section.
+     * @return array
+     * @throws AjaxException If validation fails or the comment cannot be saved.
      */
     public function onComment()
     {
@@ -755,7 +735,7 @@ class CommentSection extends ComponentBase
                 Session::put('bloghubCaptchaPhrase', $builder->getPhrase());
 
                 throw new AjaxException([
-                    'message' => Lang::get('ratmd.bloghub::lang.frontend.errors.invalid_captcha') . Session::get('bloghubCaptchaPhrase'),
+                    'message' => Lang::get('ratmd.bloghub::lang.frontend.errors.invalid_captcha'),
                     'captchaImage' => $builder->inline()
                 ]);
             }
@@ -858,5 +838,4 @@ class CommentSection extends ComponentBase
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.unknown_error'));
         }
     }
-
 }

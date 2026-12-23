@@ -1,4 +1,4 @@
-# BlogHub v1.4.0 - Documentation
+# BlogHub v1.5.0 - Documentation
 Welcome to the BlogHub documentation page!
 
 ## Table of Contents
