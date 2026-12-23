@@ -1,7 +1,7 @@
 BlogHub / Changelog
 ===================
 
-## Version 1.5.0 (Unreleased)
+## Version 1.5.0 (Stable)
 - Info: Last 1.x release and last to support October CMS 3. BlogHub 2.0 requires OCv4.
 - Info: BlogHub 1.5 requires PHP 8.0+ and October CMS 3.1+.
 - Info: Use RainLab.Blog 1.x on OCv3. OCv4.2+ also supports RainLab.Blog 2.x.
