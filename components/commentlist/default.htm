@@ -7,7 +7,7 @@
             <p class="info">
                 On <time datetime="{{ comment.created_at }}">{{ comment.created_at | date('M d, Y') }}</time>
             </p>
-            <p class="excerpt">{{ comment.content | raw }}</p>
+            <div class="excerpt">{{ comment.comment_content | raw }}</div>
         </li>
     {% else %}
         <li class="no-data">{{ __SELF__.noPostsMessage }}</li>

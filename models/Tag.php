@@ -109,6 +109,6 @@ class Tag extends Model
      */
     public function getPostCountAttribute()
     {
-        return optional($this->posts_count->first())->count ?? 0;
+        return $this->attributes['posts_count_count'] ?? optional($this->posts_count->first())->count ?? 0;
     }
 }

@@ -1,9 +1,9 @@
 {% macro renderParent(parent, depth = 1) %}
     <div class="border rounded p-3 {% if depth == 1 %}mb-3{% else %}mt-3{% endif %}">
         <small>{{ 'ratmd.bloghub::lang.frontend.comments.replyto' | trans({ 'name': parent.display_name }) }}</small>
-        <p class="m-0 p-0"><small>{{ parent.content | raw }}</small></p>
+        <p class="m-0 p-0"><small>{{ parent.comment_content | raw }}</small></p>
 
-        {% if parent.parent %}
+        {% if parent.parent and parent.parent.status == 'approved' %}
             {{ _self.renderParent(parent.parent, depth + 1) }}
         {% endif %}
     </div>
@@ -27,10 +27,13 @@
         </header>
 
         <article class="mt-2">
-            {% if not showCommentsHierarchical and comment.parent %}
+            {% if not showCommentsHierarchical and comment.parent and comment.parent.status == 'approved' %}
                 {{ _self.renderParent(comment.parent) }}
             {% endif %}
             
+            {% if showCommentFormTitle and comment.title %}
+                <strong>{{ comment.title|e }}</strong>
+            {% endif %}
             {{ comment.comment_content | raw }}
         </article>
 
@@ -135,7 +138,7 @@
                                 </a>
                             </li>
                         {% endif %}
-                        {% if currentUserCanComment %}
+                        {% if currentUserCanComment and showCommentsForm %}
                             <li class="list-inline-item ms-auto">
                                 <a 
                                     href="#" 

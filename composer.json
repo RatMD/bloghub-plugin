@@ -29,7 +29,8 @@
     "require": {
         "php": "^8.0",
         "composer/installers": "^1.12 || ^2.0",
-        "gregwar/captcha": "^1.2"
+        "gregwar/captcha": "^1.2",
+        "rainlab/blog-plugin": "^1.0 || ^2.0.2"
     },
     "config": {
         "optimize-autoloader": true,

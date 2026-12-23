@@ -1,43 +1,43 @@
 <?php if ($comment): ?>
     <div class="comment-header">
         <span><?= $comment->parent ? Lang::get('ratmd.bloghub::lang.frontend.comments.reply_by'): Lang::get('ratmd.bloghub::lang.frontend.comments.comment_by') ?></span>
-        <b><?= $comment->display_name ?></b>
-        <span><?= Lang::get('ratmd.bloghub::lang.frontend.comments.on') ?></span>
+        <b><?= e($comment->display_name) ?></b>
+        <span><?= Lang::get('ratmd.bloghub::lang.frontend.comments.on_post') ?></span>
         <?php if ($comment->post->url): ?>
-            <a href="<?= $comment->post->url ?>" target="_blank"><b><?= $comment->post->title ?></b></a>
+            <a href="<?= e($comment->post->url) ?>" target="_blank"><b><?= e($comment->post->title) ?></b></a>
         <?php else: ?>
-            <b><?= $comment->post->title ?></b>
+            <b><?= e($comment->post->title) ?></b>
         <?php endif; ?>
     </div>
 
     <div class="comment-article overflow-auto mt-2 mb-auto" style="max-height: 80px">
-        <?= $comment->content; ?>
+        <?= e($comment->content) ?>
     </div>
     <div class="comment-footer d-flex mt-4 align-items-center">
         <div class="text-muted">
             <?= $comment->created_at->format('M. j, Y - H:i'); ?>
         </div>
         <div class="ms-auto">
-            <?php if ($comment->status === 'pending'): ?>
-                <button 
-                    type="button" 
-                    data-request="onChangeStatus" 
-                    data-request-data="comment_id: '<?= $comment->id ?>', status: 'spam'" 
-                    data-request-success="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'success', 'message': data.status });Object.entries(data.counts).map(([t,c]) => document.querySelector(`[data-counter='${t}']`).innerText=c)"
+            <?php if ($comment->status === 'pending' && BackendAuth::userHasAccess('ratmd.bloghub.comments.moderate_comments')): ?>
+                <button
+                    type="button"
+                    data-request="<?= e($this->getEventHandler('onChangeStatus')) ?>"
+                    data-request-data="comment_id: '<?= $comment->id ?>', status: 'spam'"
+                    data-request-success="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'success', 'message': data.status });Object.entries(data.counts).map(([t,c]) => document.getElementById('<?= e($this->getId('commentsWidget')) ?>').querySelector(`[data-counter='${t}']`).innerText=c)"
                     data-request-error="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'error', 'message': data.result })"
                     class="btn btn-sm btn-danger"><?= Lang::get('ratmd.bloghub::lang.frontend.comments.spam') ?></button>
-                <button 
-                    type="button" 
-                    data-request="onChangeStatus" 
-                    data-request-data="comment_id: '<?= $comment->id ?>', status: 'reject'" 
-                    data-request-success="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'success', 'message': data.status });Object.entries(data.counts).map(([t,c]) => document.querySelector(`[data-counter='${t}']`).innerText=c)"
+                <button
+                    type="button"
+                    data-request="<?= e($this->getEventHandler('onChangeStatus')) ?>"
+                    data-request-data="comment_id: '<?= $comment->id ?>', status: 'reject'"
+                    data-request-success="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'success', 'message': data.status });Object.entries(data.counts).map(([t,c]) => document.getElementById('<?= e($this->getId('commentsWidget')) ?>').querySelector(`[data-counter='${t}']`).innerText=c)"
                     data-request-error="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'error', 'message': data.result })"
                     class="btn btn-sm btn-secondary"><?= Lang::get('ratmd.bloghub::lang.frontend.comments.reject') ?></button>
-                <button 
-                    type="button" 
-                    data-request="onChangeStatus" 
-                    data-request-data="comment_id: '<?= $comment->id ?>', status: 'approve'" 
-                    data-request-success="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'success', 'message': data.status });Object.entries(data.counts).map(([t,c]) => document.querySelector(`[data-counter='${t}']`).innerText=c)"
+                <button
+                    type="button"
+                    data-request="<?= e($this->getEventHandler('onChangeStatus')) ?>"
+                    data-request-data="comment_id: '<?= $comment->id ?>', status: 'approve'"
+                    data-request-success="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'success', 'message': data.status });Object.entries(data.counts).map(([t,c]) => document.getElementById('<?= e($this->getId('commentsWidget')) ?>').querySelector(`[data-counter='${t}']`).innerText=c)"
                     data-request-error="(typeof oc === 'undefined'? $.oc : oc)['flashMsg']({ type: 'error', 'message': data.result })"
                     class="btn btn-sm btn-primary ms-3"><?= Lang::get('ratmd.bloghub::lang.frontend.comments.approve') ?></button>
             <?php endif; ?>

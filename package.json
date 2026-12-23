@@ -1,0 +1,22 @@
+{
+    "name": "@rat.md/bloghub-plugin-docs",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "typecheck": "vue-tsc --noEmit -p .vitepress/tsconfig.json",
+        "dev": "vitepress dev",
+        "build": "vitepress build",
+        "preview": "vitepress preview"
+    },
+    "devDependencies": {
+        "@rat.md/fur": "^0.2.1",
+        "@rat.md/vitepress-theme": "^0.2.1",
+        "@tabler/icons-vue": "^3.61.0",
+        "@types/node": "^24.19.5",
+        "typescript": "^5.9.3",
+        "vite": "^8.4.5",
+        "vitepress": "2.0.0-alpha.21",
+        "vue": "^3.5.48",
+        "vue-tsc": "^3.3.14"
+    }
+}

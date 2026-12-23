@@ -50,7 +50,9 @@ class PostsByAuthor extends Posts
      */
     protected function getBlogHubConfig()
     {
-        $config = $this->controller->getLayout()->getComponent('bloghubBase');
+        /** @var \Cms\Classes\Controller $controller */
+        $controller = $this->controller;
+        $config = $controller->getLayout()?->getComponent('bloghubBase');
         if ($config) {
             $config = $config->getProperties();
         }
@@ -72,11 +74,14 @@ class PostsByAuthor extends Posts
      */
     public function onRun()
     {
+        /** @var \Cms\Classes\Controller $controller */
+        $controller = $this->controller;
+
         $this->author = $this->page['author'] = $this->loadAuthor();
 
         if (empty($this->author)) {
             $this->setStatusCode(404);
-            return $this->controller->run('404');
+            return $controller->run('404');
         }
 
         return parent::onRun();

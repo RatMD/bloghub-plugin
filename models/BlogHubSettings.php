@@ -17,7 +17,7 @@ class BlogHubSettings extends Model
      * @param string $key
      * @return string|null
      */
-    static public function defaultValue($key)
+    public static function defaultValue(string $key): ?string
     {
         return [
             "author_favorites" => '1',
@@ -59,16 +59,42 @@ class BlogHubSettings extends Model
     public $settingsFields = 'fields.yaml';
 
     /**
+     * Check whether the active site can use static pages.
+     * @return bool
+     */
+    protected function hasStaticPages(): bool
+    {
+        $plugins = PluginManager::instance();
+        return $plugins->hasPlugin('RainLab.Pages') && !$plugins->isDisabled('RainLab.Pages');
+    }
+
+    /**
+     * Hide unused page selectors when the terms checkbox changes.
+     * @param \October\Rain\Element\ElementHolder $fields
+     * @return void
+     */
+    public function filterFields(\October\Rain\Element\ElementHolder $fields): void
+    {
+        $enabled = (bool) $this->form_tos_checkbox;
+        if (isset($fields->form_tos_cms_page)) {
+            $fields->form_tos_cms_page->hidden = !$enabled;
+        }
+        if (isset($fields->form_tos_static_page)) {
+            $fields->form_tos_static_page->hidden = !$enabled || !$this->hasStaticPages();
+        }
+    }
+
+    /**
      * List the available sources for the terms of service page.
      * @return array
      */
-    public function getFormTosTypeOptions()
+    public function getFormTosTypeOptions(): array
     {
         $options = [
             'cms_page' => Lang::get('ratmd.bloghub::lang.settings.comments.form_tos_type.cms_page')
         ];
 
-        if (PluginManager::instance()->hasPlugin('RainLab.Pages')) {
+        if ($this->hasStaticPages()) {
             $options['static_page'] = Lang::get('ratmd.bloghub::lang.settings.comments.form_tos_type.static_page');
         }
 
@@ -79,7 +105,7 @@ class BlogHubSettings extends Model
      * List CMS pages available for the terms of service link.
      * @return array
      */
-    public function getFormTosCmsPageOptions()
+    public function getFormTosCmsPageOptions(): array
     {
         return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
     }
@@ -88,8 +114,12 @@ class BlogHubSettings extends Model
      * List static pages available for the terms of service link.
      * @return array
      */
-    public function getFormTosStaticPageOptions()
+    public function getFormTosStaticPageOptions(): array
     {
+        if (!$this->hasStaticPages()) {
+            return [];
+        }
+
         $list = new RainLabPageList(Theme::getActiveTheme());
         return $list->listPages()->sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
     }
@@ -98,35 +128,35 @@ class BlogHubSettings extends Model
      * Link the bracketed text in the terms of service label to the selected page.
      * @return string
      */
-    public function getTermsOfServiceLabel()
+    public function getTermsOfServiceLabel(): string
     {
-        $label = $this->get('form_tos_label') ?? self::defaultValue('form_tos_label');
-        $type = $this->get('form_tos_type') ?? 'static';
-
-        // Check for [] -brackets
-        if (($startSlash = strpos($label, '[')) !== false) {
-            $endSlash = strpos($label, ']', $startSlash);
+        $label = trim((string) $this->get('form_tos_label'));
+        if ($label === '' || $label === 'ratmd.bloghub::lang.settings.comments.form_tos_label.default') {
+            $label = self::defaultValue('form_tos_label');
+        }
+        if (!preg_match('/\[([^\[\]]+)\]/', $label, $match, PREG_OFFSET_CAPTURE)) {
+            return e($label);
         }
 
-        // Replace Brackets Text
-        if ($startSlash > 0 && $endSlash > 0) {
-            $append = substr($label, 0, $startSlash);
-            $inner = substr($label, $startSlash+1, $endSlash - $startSlash - 1);
-            $prepend = substr($label, $endSlash+1);
-
-            if ($type === 'cms_page' && ($temp = $this->get('form_tos_cms_page', '')) !== '') {
-                if ($page = Page::inTheme(Theme::getActiveTheme())->find($temp)) {
-                    $inner = '<a href="'. $page->url .'">'. $inner .'</a>';
-                }
-            } else if ($type === 'static_page' && ($temp = $this->get('form_tos_static_page', '')) !== '') {
-                if ($page_url = RainLabPage::url($temp)) {
-                    $inner = '<a href="'. $page_url .'">'. $inner .'</a>';
-                }
+        $type = $this->get('form_tos_type') ?: 'cms_page';
+        $url = null;
+        if ($type === 'cms_page' && ($page = $this->get('form_tos_cms_page'))) {
+            if (in_array($page, $this->getFormTosCmsPageOptions(), true)) {
+                $url = Page::url($page);
             }
-            $label = trim($append . $inner . ' ' . $prepend);
+        } elseif ($type === 'static_page' && $this->hasStaticPages() && ($page = $this->get('form_tos_static_page'))) {
+            if (in_array($page, $this->getFormTosStaticPageOptions(), true)) {
+                $url = RainLabPage::url($page);
+            }
         }
 
-        // Return Label
-        return $label;
+        $brackets = $match[0][0];
+        $offset = (int) $match[0][1];
+        $text = e($match[1][0]);
+        if ($url && preg_match('~^(?:https?://|/(?!/))~i', $url)) {
+            $text = '<a href="' . e($url) . '">' . $text . '</a>';
+        }
+
+        return e(substr($label, 0, $offset)) . $text . e(substr($label, $offset + strlen($brackets)));
     }
 }

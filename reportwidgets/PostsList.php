@@ -36,7 +36,7 @@ class PostsList extends ReportWidgetBase
                 'title'         => 'ratmd.bloghub::lang.components.post.default_order',
                 'description'   => 'ratmd.bloghub::lang.components.post.default_order_comment',
                 'type'          => 'dropdown',
-                'default'       => 'blog/post',
+                'default'       => 'by_published',
             ]
         ];
     }
@@ -64,12 +64,12 @@ class PostsList extends ReportWidgetBase
     }
 
     /**
-     * Use the default dashboard assets for the post list.
+     * Load the shared BlogHub dashboard styles.
      * @return void
      */
     protected function loadAssets()
     {
-        // Nothing to do here...
+        $this->addCss('/plugins/ratmd/bloghub/assets/css/dashboard.css');
     }
 
     /**
@@ -79,27 +79,14 @@ class PostsList extends ReportWidgetBase
      */
     protected function getPosts($order)
     {
-        $query = Post::limit(10);
-        if ($order === 'by_published') {
-            $posts = $query
-                ->where('published', '1')
-                ->orderBy('published_at', 'DESC')
-                ->get();
-        } else if ($order === 'by_views') {
-            $posts = $query
-                ->where('published', '1')
-                ->orderBy('ratmd_bloghub_views', 'DESC')
-                ->orderBy('published_at', 'DESC')
-                ->get();
-        } else if ($order === 'by_visitors') {
-            $posts = $query
-                ->where('published', '1')
-                ->orderBy('ratmd_bloghub_unique_views', 'DESC')
-                ->orderBy('published_at', 'DESC')
-                ->get();
-        } else {
-            $posts = $query->get();
+        $query = Post::isPublished();
+        if ($order === 'by_views') {
+            $query->orderByDesc('ratmd_bloghub_views');
+        } elseif ($order === 'by_visitors') {
+            $query->orderByDesc('ratmd_bloghub_unique_views');
         }
+
+        $posts = $query->orderByDesc('published_at')->orderByDesc('id')->limit(10)->get();
 
         if (!empty($postPage = $this->property('postPage'))) {
             $posts->each(fn ($item) => $item->setUrl($postPage, new Controller(Theme::getActiveTheme())));
@@ -114,10 +101,10 @@ class PostsList extends ReportWidgetBase
     public function render()
     {
         $order = $this->property('defaultOrder', 'by_published');
-        if (!array_key_exists($order, $this->getDefaultOrderOptions())) {
+        if (!is_string($order) || !array_key_exists($order, $this->getDefaultOrderOptions())) {
             $order = 'by_published';
         }
-        
+
         $posts = $this->getPosts($order);
         return $this->makePartial('widget', [
             'order' => $order,
@@ -127,9 +114,9 @@ class PostsList extends ReportWidgetBase
             ]),
             'counts' => [
                 'total' => Post::count(),
-                'published' => Post::where('published', 1)->where('published_at', '<=', date('Y-m-d H:i:s'))->count(),
-                'scheduled' => Post::where('published', 1)->where('published_at', '>', date('Y-m-d H:i:s'))->count(),
-                'draft' => Post::where('published', 0)->count(),
+                'published' => Post::isPublished()->count(),
+                'scheduled' => Post::where('published', 1)->where('published_at', '>=', now())->count(),
+                'draft' => Post::where('published', 0)->orWhereNull('published')->orWhereNull('published_at')->count(),
             ]
         ]);
     }
@@ -141,14 +128,14 @@ class PostsList extends ReportWidgetBase
     public function onChangePostList()
     {
         $order = input('order');
-        if (!array_key_exists($order, $this->getDefaultOrderOptions())) {
+        if (!is_string($order) || !array_key_exists($order, $this->getDefaultOrderOptions())) {
             $order = 'by_published';
         }
 
         $posts = $this->getPosts($order);
         return [
             'order' => $order,
-            '#postsList' => $this->makePartial('posts', [
+            '#' . $this->getId('postsList') => $this->makePartial('posts', [
                 'posts' => $posts
             ])
         ];

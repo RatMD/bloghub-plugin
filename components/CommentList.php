@@ -60,7 +60,7 @@ class CommentList extends ComponentBase
                 'title'             => 'rainlab.blog::lang.settings.posts_order',
                 'description'       => 'rainlab.blog::lang.settings.posts_order_description',
                 'type'              => 'dropdown',
-                'default'           => 'published_at desc',
+                'default'           => 'created_at DESC',
             ],
             'onlyFavorites' => [
                 'title'             => 'ratmd.bloghub::lang.components.comments_list.only_favorites',
@@ -70,7 +70,7 @@ class CommentList extends ComponentBase
             ],
             'hideOnDislikes' => [
                 'title'             => 'ratmd.bloghub::lang.components.comments_section.hide_on_dislike',
-                'description'       => 'ratmd.bloghub::lang.components.comments_section.hide_on_dislike_description',
+                'description'       => 'ratmd.bloghub::lang.components.comments_section.hide_on_dislike_comment',
                 'type'              => 'string',
                 'default'           => '0'
             ]
@@ -141,7 +141,8 @@ class CommentList extends ComponentBase
      */
     protected function listComments()
     {
-        $query = Comment::with('post')->where('status', 'approved');
+        $query = Comment::with('post')->where('status', 'approved')
+            ->whereHas('post', static fn ($posts) => $posts->isPublished()->where('ratmd_bloghub_comment_visible', true));
 
         // Show only Favourites
         if ($this->property('onlyFavorites') === '1') {
@@ -152,7 +153,7 @@ class CommentList extends ComponentBase
         if (($value = $this->property('hideOnDislikes')) !== '0') {
             if (strpos($value, ':') === 0 && is_numeric(substr($value, 1))) {
                 $val = substr($value, 1);
-                $query->whereRaw("(dislikes == 0 OR dislikes / likes < $val)");
+                $query->whereRaw('(dislikes = 0 OR dislikes < likes * ?)', [(float) $val]);
             } else {
                 $query->where('dislikes', '<', $value);
             }

@@ -55,7 +55,9 @@ class PostsByTag extends Posts
      */
     protected function getBlogHubConfig()
     {
-        $config = $this->controller->getLayout()->getComponent('bloghubBase');
+        /** @var \Cms\Classes\Controller $controller */
+        $controller = $this->controller;
+        $config = $controller->getLayout()?->getComponent('bloghubBase');
         if ($config) {
             $config = $config->getProperties();
         }
@@ -77,6 +79,9 @@ class PostsByTag extends Posts
      */
     public function onRun()
     {
+        /** @var \Cms\Classes\Controller $controller */
+        $controller = $this->controller;
+
         $this->tag = $this->loadTag();
 
         if (is_array($this->tag)) {
@@ -87,7 +92,7 @@ class PostsByTag extends Posts
 
         if (empty($this->tag)) {
             $this->setStatusCode(404);
-            return $this->controller->run('404');
+            return $controller->run('404');
         }
 
         return parent::onRun();
@@ -111,22 +116,11 @@ class PostsByTag extends Posts
 
         // Prepare Query
         $query = Post::with(['categories', 'featured_images', 'ratmd_bloghub_tags']);
-        if ($tagsMode === 'and') {
-            $ids = array_map(fn($item) => $item->id, $tags);
-            
-            $query->join('ratmd_bloghub_tags_posts', 'rainlab_blog_posts.id', '=', 'ratmd_bloghub_tags_posts.post_id')
-                ->whereIn('ratmd_bloghub_tags_posts.tag_id', array_map(fn($item) => $item->id, $tags))
-                ->groupBy('rainlab_blog_posts.id')
-                ->havingRaw('count(DISTINCT "ratmd_bloghub_tags_posts"."tag_id") = ?', [count($ids)]);
-        } else {
-            $query->whereHas('ratmd_bloghub_tags', function($query) use ($tags) {
-                if (is_array($tags)) {
-                    return $query->whereIn('ratmd_bloghub_tags.id', array_map(fn($item) => $item->id, $tags));
-                } else {
-                    return $query->where('ratmd_bloghub_tags.id', $tags->id);
-                }
-            });
-        }
+        $ids = is_array($tags) ? array_column($tags, 'id') : [$tags->id];
+        $required = $tagsMode === 'and' ? count($ids) : 1;
+        $query->whereHas('ratmd_bloghub_tags', static function ($query) use ($ids): void {
+            $query->whereIn('ratmd_bloghub_tags.id', $ids);
+        }, '>=', $required);
 
         // Execute query
         $posts = $query->listFrontEnd([
@@ -168,21 +162,17 @@ class PostsByTag extends Posts
             return null;
         }
 
-        // Multiple Tag Archive
-        if ($this->getBlogHubConfig()['tagAllowMultiple'] === '1') {
-            //$tagsList = preg_split('/(\+|\,)/', $slug, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
+        // A plus requires every distinct slug. A comma accepts any known slug.
+        if ($this->getBlogHubConfig()['tagAllowMultiple'] === '1' && strpbrk($slug, '+,') !== false) {
+            $this->tagsMode = str_contains($slug, '+') ? 'and' : 'or';
+            $slugs = array_unique(explode($this->tagsMode === 'and' ? '+' : ',', $slug));
+            $tags = Tag::whereIn('slug', $slugs)->get()->all();
 
-            if (strpos($slug, '+') !== false) {
-                $this->tagsMode = 'and';
-                $tagsList = explode('+', $slug);
-            } else if(strpos($slug, ',') !== false) {
-                $this->tagsMode = 'or';
-                $tagsList = explode(',', $slug);
+            if ($this->tagsMode === 'and' && count($tags) !== count($slugs)) {
+                return null;
             }
 
-            if (isset($tagsList) && count($tagsList) > 1) {
-                return Tag::whereIn('slug', $tagsList)->get()->all();
-            }
+            return $tags;
         }
 
         // Single Tag Archive

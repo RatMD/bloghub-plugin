@@ -74,7 +74,7 @@ class CommentSection extends ComponentBase
                 'title'             => 'ratmd.bloghub::lang.components.comments_section.comments_order',
                 'description'       => 'ratmd.bloghub::lang.components.comments_section.comments_order_comment',
                 'type'              => 'dropdown',
-                'default'           => 'created_at desc',
+                'default'           => 'created_at DESC',
             ],
             'commentHierarchy' => [
                 'title'             => 'ratmd.bloghub::lang.components.comments_section.comments_hierarchy',
@@ -179,7 +179,9 @@ class CommentSection extends ComponentBase
             }
         }
 
-        return Post::where('slug', $slug)->first();
+        return is_string($slug)
+            ? Post::isPublished()->where('slug', $slug)->where('ratmd_bloghub_comment_visible', true)->first()
+            : null;
     }
 
     /**
@@ -189,12 +191,9 @@ class CommentSection extends ComponentBase
     protected function getComments()
     {
         $page = empty($this->property('pageNumber')) ? intval(get('cpage')) : intval($this->property('pageNumber'));
-        $limit = $this->property('commentsPerPage');
-        if ($page > 1) {
-            $offset = ($page-1) * $this->property('commentsPerPage');
-        } else {
-            $offset = 0;
-        }
+        $page = max(1, $page);
+        $limit = max(1, (int) $this->property('commentsPerPage'));
+        $offset = ($page - 1) * $limit;
 
         $order = $this->property('sortOrder');
         if (!array_key_exists($order, $this->getSortOrderOptions())) {
@@ -228,7 +227,7 @@ class CommentSection extends ComponentBase
         if (($value = $this->property('hideOnDislikes')) !== '0') {
             if (strpos($value, ':') === 0 && is_numeric(substr($value, 1))) {
                 $val = substr($value, 1);
-                $query->whereRaw("(dislikes == 0 OR dislikes / likes < $val)");
+                $query->whereRaw('(dislikes = 0 OR dislikes < likes * ?)', [(float) $val]);
             } else {
                 $query->where('dislikes', '<', $value);
             }
@@ -242,13 +241,13 @@ class CommentSection extends ComponentBase
 
         $pageName = $this->getPage()->getBaseFileName();
         return new LengthAwarePaginator(
-            $result->slice($offset, $offset+$limit), 
+            $result->slice($offset, $limit),
             $result->count(), 
             $limit, 
             $page,
             [
                 'path' => $this->controller->pageUrl($pageName, ['slug' => $this->post->slug]), 
-                'fragment' => $this->property('commentAnchor') ?? 'comments',
+                'fragment' => $this->page['commentsAnchor'],
                 'pageName' =>'cpage'
             ]
         );
@@ -321,7 +320,7 @@ class CommentSection extends ComponentBase
     {
         $this->post = $post = $this->getPost();
 
-        if (empty($post) || (!empty($post) && $post->ratmd_bloghub_comment_visible === '0')) {
+        if (!$post) {
             $this->page['showComments'] = false;
             $this->page['showCommentsForm'] = false;
             $this->page['showCommentsHierarchical'] = $this->property('commentHierarchy') === '1';
@@ -362,27 +361,26 @@ class CommentSection extends ComponentBase
     protected function prepareVars(Post $post)
     {
         $user = $this->getCurrentUser();
-        $like = $this->config('like_comment') === '1';
-        $dislike = $this->config('dislike_comment') === '1';
-        $restrict = $this->config('restrict_to_users') === '1';
-        $favorite = $this->config('author_favorites') === '1';
+        $like = (bool) $this->config('like_comment');
+        $dislike = (bool) $this->config('dislike_comment');
+        $restrict = (bool) $this->config('restrict_to_users');
+        $favorite = (bool) $this->config('author_favorites');
 
         // Show Comments List
         $this->page['showComments'] = true;
+        $anchor = trim((string) $this->property('commentsAnchor'), " #\t\n\r");
+        $this->page['commentsAnchor'] = $anchor !== '' ? $anchor : 'comments';
         $this->page['showCommentsHierarchical'] = $this->property('commentHierarchy') === '1';
         $this->page['commentsFormPosition'] = $this->property('formPosition');
-        if ($this->property('disableForm') === '1') {
-            $this->page['commentsMode'] = 'hidden';
-            $this->page['showCommentsForm'] = false;
-        } else {
-            $this->page['showCommentsForm'] = true;
+        $this->page['showCommentsForm'] = (string) $this->property('disableForm') !== '1';
+
+        $mode = $post->ratmd_bloghub_comment_mode;
+        if ($mode === 'public') {
+            $mode = 'open';
         }
-        
-        // Set Comments Mode
-        $this->page['commentsMode'] = $post->ratmd_bloghub_comment_mode;
-        if ($this->config('guest_comments') === '0' && $this->page['commentsMode'] === 'public') {
-            $this->page['commentsMode'] = 'restricted';     // Guests cannot comment [Settings]
-        }
+        $this->page['commentsMode'] = $mode === 'open' && !$this->config('guest_comments')
+            ? 'restricted'
+            : $mode;
 
         // Set currentUserCanComment
         if ($this->page['commentsMode'] === 'open') {
@@ -407,26 +405,25 @@ class CommentSection extends ComponentBase
 
         $this->page['currentUserCanLike'] = $like && (!$restrict || $this->page['isLoggedIn']);
         $this->page['currentUserCanDislike'] = $dislike && (!$restrict || $this->page['isLoggedIn']);
-        $this->page['currentUserCanFavorite'] = $favorite && $user && intval($user->id) === intval($post->user_id);
-        $this->page['currentUserCanModerate'] = $this->page['currentUserIsBackend'] && $user && $user->hasPermission('ratmd.bloghub.comments.moderate_comments');
+        $this->page['currentUserCanFavorite'] = $favorite && $this->page['currentUserIsBackend'] && $user && intval($user->id) === intval($post->user_id);
+        $this->page['currentUserCanModerate'] = $this->page['currentUserIsBackend'] && $user && $user->hasAccess('ratmd.bloghub.comments.moderate_comments');
         
-        // Skip when no comment form is shown
+        $this->page['showCommentFormTitle'] = (bool) $this->config('form_comment_title');
+        $this->page['allowCommentFormMarkdown'] = (bool) $this->config('form_comment_markdown');
+        $this->page['showCommentFormTos'] = $this->page['currentUserCanComment']
+            && $this->config('form_tos_checkbox')
+            && !($this->config('form_tos_hide_on_user') && $this->page['isLoggedIn']);
+        $this->page['commentFormTosLabel'] = $this->page['showCommentFormTos']
+            ? BlogHubSettings::instance()->getTermsOfServiceLabel()
+            : '';
+        $this->page['showCommentFormCaptcha'] = false;
+        $this->page['showCommentFormHoneypot'] = false;
         if (!$this->page['currentUserCanComment']) {
             return;
         }
 
-        // Comment Form Fields variables
-        $this->page['showCommentFormTitle'] = $this->config('form_comment_title') === '1';
-        $this->page['allowCommentFormMarkdown'] = $this->config('form_comment_markdown') === '1';
-        $this->page['showCommentFormTos'] = $this->config('form_tos_checkbox') === '1';
-        if ($this->page['showCommentFormTos'] && $this->config('form_tos_hide_on_user') === '1' && $this->page['isLoggedIn']) {
-            $this->page['showCommentFormTos'] = false;
-        } else {
-            $this->page['commentFormTosLabel'] = BlogHubSettings::instance()->getTermsOfServiceLabel();
-        }
-
         // Comment Form Captcha
-        if ($this->config('form_comment_captcha') === '1' && !$this->page['isLoggedIn']) {
+        if ((bool) $this->config('form_comment_captcha') && !$this->page['isLoggedIn']) {
             $hasCaptcha = true;
             $this->page['showCommentFormCaptcha'] = true;
         } else {
@@ -435,7 +432,7 @@ class CommentSection extends ComponentBase
         }
 
         // Comment Form Honeypot
-        if ($this->config('form_comment_honeypot') === '1') {
+        if ((bool) $this->config('form_comment_honeypot')) {
             $hasHoneypot = true;
             $time = time();
             $hash = md5(strval($time));
@@ -450,7 +447,7 @@ class CommentSection extends ComponentBase
         }
 
         // Validation fields
-        $this->page['validationTime'] = time();
+        $this->page['validationTime'] = $time ?? time();
         $this->page['validationHash'] = hash_hmac(
             'SHA256', 
             strval($this->page['validationTime']), 
@@ -478,7 +475,7 @@ class CommentSection extends ComponentBase
             $token = Crypt::decrypt($header, false);
         }
 
-        if (!strlen($token) || !strlen(Session::token())) {
+        if (!is_string($token) || $token === '' || !Session::token()) {
             return false;
         }
 
@@ -531,10 +528,11 @@ class CommentSection extends ComponentBase
         $this->prepareVars($post);
 
         // Check if Comment exists
-        if (empty($comment_id = input('comment_id'))) {
+        if (!($comment_id = filter_var(input('comment_id'), FILTER_VALIDATE_INT))) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.missing_comment_id'));
         }
-        if (empty($comment = Comment::where('id', $comment_id)->first())) {
+        $comment = Comment::where('post_id', $post->id)->where('id', $comment_id)->first();
+        if (!$comment || !in_array($comment->status, ['approved', 'pending'], true)) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.invalid_comment_id'));
         }
 
@@ -552,7 +550,7 @@ class CommentSection extends ComponentBase
         $comment = $this->validateAjaxMethod();
 
         // Get new Status
-        if (empty($status = input('status')) || !in_array($status, ['favorite', 'approve', 'reject', 'spam'])) {
+        if (empty($status = input('status')) || !in_array($status, ['favorite', 'approve', 'reject', 'spam'], true)) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.unknown_error'));
         }
 
@@ -560,12 +558,12 @@ class CommentSection extends ComponentBase
         if ($status === 'favorite') {
 
             // Check if Favorite is enabled
-            if ($this->config('author_favorites') !== '1') {
+            if (!$this->config('author_favorites')) {
                 throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.disabled_method'));
             }
     
             // Check if current user can favorite
-            if (!$this->page['currentUserCanFavorite']) {
+            if ($comment->status !== 'approved' || !$this->page['currentUserCanFavorite']) {
                 throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.not_allowed_to'));
             }
 
@@ -617,17 +615,17 @@ class CommentSection extends ComponentBase
         $comment = $this->validateAjaxMethod();
 
         // Get new Vote
-        if (empty($vote = input('vote')) || !in_array($vote, ['like', 'dislike'])) {
+        if (empty($vote = input('vote')) || !in_array($vote, ['like', 'dislike'], true)) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.unknown_error'));
         }
 
         // Check if Like or dislike is enabled
-        if ($this->config($vote . '_comment') !== '1') {
+        if (!$this->config($vote . '_comment')) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.disabled_method'));
         }
 
         // Check if current user can Like or Dislike
-        if (!$this->page['currentUserCan' . ucfirst($vote)]) {
+        if ($comment->status !== 'approved' || !$this->page['currentUserCan' . ucfirst($vote)]) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.not_allowed_to'));
         }
 
@@ -654,7 +652,7 @@ class CommentSection extends ComponentBase
         $comment = $this->validateAjaxMethod();
 
         // Check if form is disabled
-        if (!$this->page['showCommentsForm']) {
+        if ($comment->status !== 'approved' || !$this->page['showCommentsForm']) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.form_disabled'));
         }
 
@@ -669,7 +667,7 @@ class CommentSection extends ComponentBase
             'reply' => $this->renderPartial('@_reply', [
                 'comment' => $comment
             ]),
-            'comment' => $comment,
+            'comment' => ['id' => $comment->id],
             'submitText' => Lang::get('ratmd.bloghub::lang.frontend.comments.submit_reply')
         ];
     }
@@ -686,11 +684,16 @@ class CommentSection extends ComponentBase
     }
     
     /**
-     * Replace the session CAPTCHA and return its image.
+     * Replace the guest CAPTCHA when the discussion requires one.
      * @return array
+     * @throws AjaxException If the challenge is unavailable.
      */
-    public function onReloadCaptcha()
+    public function onReloadCaptcha(): array
     {
+        if (!$this->config('form_comment_captcha') || $this->isSomeoneLoggedIn()) {
+            throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.disabled_method'));
+        }
+
         $builder = (new \Gregwar\Captcha\CaptchaBuilder)->build();
         Session::put('bloghubCaptchaPhrase', $builder->getPhrase());
 
@@ -712,6 +715,10 @@ class CommentSection extends ComponentBase
         }
         $this->prepareVars($post);
 
+        if (!$this->page['currentUserCanComment']) {
+            throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.not_allowed_to_comment'));
+        }
+
         // Validate CSRF Token
         if (!$this->verifyCsrfToken()) {
             throw new AjaxException([
@@ -722,7 +729,13 @@ class CommentSection extends ComponentBase
         // Validate Comment Validation Code
         $hasCaptcha = false;
         $hasHoneypot = false;
-        if (!$this->verifyValidationCode(input('comment_validation'), input('comment_time'), $hasCaptcha, $hasHoneypot)) {
+        $code = input('comment_validation');
+        $time = input('comment_time');
+        if (!is_string($code) || !is_string($time)
+            || !$this->verifyValidationCode($code, $time, $hasCaptcha, $hasHoneypot)
+            || $hasCaptcha !== $this->page['showCommentFormCaptcha']
+            || $hasHoneypot !== $this->page['showCommentFormHoneypot']
+        ) {
             throw new AjaxException([
                 'message' => Lang::get('ratmd.bloghub::lang.frontend.errors.invalid_validation_code')
             ]);
@@ -730,7 +743,9 @@ class CommentSection extends ComponentBase
 
         // Validate Comment Captcha
         if ($hasCaptcha) {
-            if (strtoupper(Session::get('bloghubCaptchaPhrase')) !== strtoupper(input('comment_captcha'))) {
+            $phrase = Session::get('bloghubCaptchaPhrase');
+            $answer = input('comment_captcha');
+            if (!$phrase || !is_string($answer) || strcasecmp($phrase, $answer) !== 0) {
                 $builder = (new \Gregwar\Captcha\CaptchaBuilder)->build();
                 Session::put('bloghubCaptchaPhrase', $builder->getPhrase());
 
@@ -745,20 +760,13 @@ class CommentSection extends ComponentBase
         if ($hasHoneypot) {
             $honey = input('comment_honey');
 
-            if (empty($honey) || !empty(input('comment_user')) || !empty(input('comment_email'))) {
+            if (!is_string($honey) || $honey !== $time || !empty(input('comment_user')) || !empty(input('comment_email'))) {
                 throw new AjaxException([
                     'message' => Lang::get('ratmd.bloghub::lang.frontend.errors.honeypot_filled')
                 ]);
             }
 
             $honey = md5($honey);
-        }
-
-        // Check current User
-        if (!$this->page['currentUserCanComment']) {
-            throw new AjaxException([
-                'message' => Lang::get('ratmd.bloghub::lang.frontend.errors.not_allowed_to_commentd')
-            ]);
         }
 
         // Validate Terms of Service
@@ -771,13 +779,13 @@ class CommentSection extends ComponentBase
         // Validate Form Submission
         $comment = new Comment([
             'status' => 'pending',
-            'content' => input('comment_comment')
+            'content' => is_string(input('comment_comment')) ? input('comment_comment') : ''
         ]);
 
         if ($this->page['currentUser']) {
             $comment->authorable = $this->page['currentUser'];
 
-            if ($this->config('moderate_user_comments') === '0' || $this->getBackendUser() !== null) {
+            if (!$this->config('moderate_user_comments') || $this->getBackendUser() !== null) {
                 $comment->status = 'approved';
             }
         } else {
@@ -786,14 +794,14 @@ class CommentSection extends ComponentBase
             $comment->author_uid = sha1(request()->ip());
             $comment->authorable = Visitor::currentUser();
 
-            if ($this->config('moderate_guest_comments') === '0') {
+            if (!$this->config('moderate_guest_comments')) {
                 $comment->status = 'approved';
             }
         }
 
         // Set Comment Title
         if ($this->config('form_comment_title')) {
-            $comment->title = input('comment_title');
+            $comment->title = input('comment_title') ?? '';
         }
 
         // Set Related Post
@@ -804,7 +812,7 @@ class CommentSection extends ComponentBase
         if (!empty($parentId)) {
 
             // Comment ID unknown
-            if (empty($parent = Comment::where('id', $parentId)->first())) {
+            if (!filter_var($parentId, FILTER_VALIDATE_INT) || empty($parent = Comment::where('status', 'approved')->where('id', $parentId)->first())) {
                 throw new AjaxException([
                     'message' => Lang::get('ratmd.bloghub::lang.frontend.errors.parent_not_found')
                 ]);

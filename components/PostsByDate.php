@@ -2,6 +2,7 @@
 
 namespace RatMD\BlogHub\Components;
 
+use Illuminate\Pagination\LengthAwarePaginator;
 use Redirect;
 use RainLab\Blog\Components\Posts;
 use RainLab\Blog\Models\Post;
@@ -61,7 +62,9 @@ class PostsByDate extends Posts
      */
     protected function getBlogHubConfig()
     {
-        $config = $this->controller->getLayout()->getComponent('bloghubBase');
+        /** @var \Cms\Classes\Controller $controller */
+        $controller = $this->controller;
+        $config = $controller->getLayout()?->getComponent('bloghubBase');
         if ($config) {
             $config = $config->getProperties();
         }
@@ -83,13 +86,17 @@ class PostsByDate extends Posts
      */
     public function onRun()
     {
+        /** @var \Cms\Classes\Controller $controller */
+        $controller = $this->controller;
+
         $this->prepareVars();
+        $this->category = $this->page['category'] = $this->loadCategory();
 
         [$date, $type] = $this->loadDate();
         if (empty($date)) {
             if ($this->getBlogHubConfig()['date404OnInvalid'] === '1') {
                 $this->setStatusCode(404);
-                return $this->controller->run('404');
+                return $controller->run('404');
             }
         }
 
@@ -101,14 +108,17 @@ class PostsByDate extends Posts
             $this->posts = $this->page['posts'] = $this->listPosts();
         } else {
             $this->dateFormat = $this->page['dateFormat'] = null;
-            $this->posts = $this->page['posts'] = [];
+            $this->posts = $this->page['posts'] = new LengthAwarePaginator(
+                [], 0, max(1, (int) $this->property('postsPerPage')), 1
+            );
+            return null;
         }
 
         // Return 404 on empty date archives
         if ($this->posts->count() === 0) {
             if ($this->getBlogHubConfig()['date404OnEmpty'] === '1') {
                 $this->setStatusCode(404);
-                return $this->controller->run('404');
+                return $controller->run('404');
             }
         }
 
@@ -129,6 +139,11 @@ class PostsByDate extends Posts
     protected function listPosts()
     {
         $date = $this->date;
+        // An unknown category must not broaden the archive to every category.
+        if (!$this->category && trim((string) $this->property('categoryFilter')) !== '') {
+            return new LengthAwarePaginator([], 0, max(1, (int) $this->property('postsPerPage')), 1);
+        }
+
         $category = $this->category ? $this->category->id : null;
         $categorySlug = $this->category ? $this->category->slug : null;
 
@@ -194,62 +209,35 @@ class PostsByDate extends Posts
      */
     protected function loadDate()
     {
-        if (empty($dateFilter = $this->property('dateFilter'))) {
+        $filter = (string) $this->property('dateFilter');
+        if (!preg_match('/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?|_(\d{1,2}))?$/D', $filter, $parts)) {
             return [null, null];
         }
 
-        // Get Date
-        if (strpos($dateFilter, '_') === 4) {
-            $year = substr($dateFilter, 0, 4);
-            $week = substr($dateFilter, 5);
-        } else if(strlen($dateFilter) >= 4) {
-            $year = substr($dateFilter, 0, 4);
-            $month = strlen($dateFilter) >= 7 ? substr($dateFilter, 5, 2) : null;
-            $day = strlen($dateFilter) == 10 ? substr($dateFilter, 8, 2) : null;
-        } else {
-            return [null, null];
-        }
-        $date = [];
-        $type = null;
-
-        // Validate Year
-        if (is_numeric($year) && ($year = intval($year)) && $year >= 1970 && $year <= intval(date('Y'))) {
-            $date['year'] = $year;
-            $type = 'year';
-        } else {
+        $year = (int) $parts[1];
+        if ($year < 1970 || $year > (int) date('Y')) {
             return [null, null];
         }
 
-        // Validate Week
-        if (!empty($week)) {
-            if (is_numeric($week) && ($week = intval($week)) && $week <= intval(date('W', strtotime('December 28th')))) {
-                $date['week'] = $week;
-                return [$date, 'week'];
-            }
+        if (isset($parts[4])) {
+            $week = (int) $parts[4];
+            $lastWeek = (int) (new \DateTimeImmutable("$year-12-28"))->format('W');
+            return $week > 0 && $week <= $lastWeek ? [compact('year', 'week'), 'week'] : [null, null];
         }
 
-        // Validate Month
-        if (!empty($month)) {
-            if (is_numeric($month) && ($month = intval($month)) && $month >= 1 && $month <= 12) {
-                $date['month'] = $month;
-                $type = 'month';
-            } else {
-                return [null, null];
-            }
+        if (!isset($parts[2])) {
+            return [compact('year'), 'year'];
         }
 
-        // Validate Day
-        if (!empty($day)) {
-            if (is_numeric($day) && ($day = intval($day)) && $day >= 1 && $day <= intval(date('t', strtotime("$year-$month-01")))) {
-                $date['day'] = $day;
-                $type = 'day';
-            } else {
-                return [null, null];
-            }
+        $month = (int) $parts[2];
+        $day = (int) ($parts[3] ?? 1);
+        if (!checkdate($month, $day, $year)) {
+            return [null, null];
         }
 
-        // Return Result
-        return [$date, $type];
+        return isset($parts[3])
+            ? [compact('year', 'month', 'day'), 'day']
+            : [compact('year', 'month'), 'month'];
     }
 
     /**
@@ -266,7 +254,7 @@ class PostsByDate extends Posts
         } else if (isset($date['week'])) {
             $datetime = new \DateTime();
             $datetime->setISODate($date['year'], $date['week']);
-            return $datetime->format('\WW, Y');
+            return $datetime->format('\WW, o');
         } else {
             return $date['year'];
         }

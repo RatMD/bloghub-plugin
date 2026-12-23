@@ -18,6 +18,8 @@ use RatMD\BlogHub\Behaviors\BlogHubPostModel;
 use RatMD\BlogHub\Models\Comment;
 use RatMD\BlogHub\Models\MetaSettings;
 use RatMD\BlogHub\Models\Visitor;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Yaml\Yaml;
 use System\Classes\PluginBase;
 
@@ -88,7 +90,9 @@ class Plugin extends PluginBase
                     'code'          => 'ratmd-bloghub-comments',
                     'owner'         => 'RatMD.BlogHub',
                     'url'           => Backend::url('ratmd/bloghub/comments'),
-                    'counter'       => Comment::where('status', 'pending')->count(),
+                    'counter'       => static fn (): int => Schema::hasTable('ratmd_bloghub_comments')
+                        ? Comment::where('status', 'pending')->count()
+                        : 0,
                     'permissions'   => [
                         'ratmd.bloghub.comments'
                     ]
@@ -137,11 +141,27 @@ class Plugin extends PluginBase
 
         // Implement custom Models
         Post::extend(fn (Post $model) => $model->implementClassWith(BlogHubPostModel::class));
+
+        // RainLab applies the order inside listFrontEnd, just before pagination.
+        Post::addGlobalScope('ratmd.bloghub.commentOrder', static function (Builder $query): void {
+            $base = $query->getQuery();
+            if ($base->columns !== null) {
+                // Explicit projections, including PostsByCommentCount, supply their own count.
+                return;
+            }
+
+            foreach ($base->orders ?? [] as $order) {
+                if (($order['column'] ?? null) === 'ratmd_bloghub_comments_count') {
+                    $query->withCount('ratmd_bloghub_comments');
+                    break;
+                }
+            }
+        });
         BackendUser::extend(fn (BackendUser $model) => $model->implementClassWith(BlogHubBackendUserModel::class));
 
         // Extend Form Fields on Posts Controller
         Posts::extendFormFields(function ($form, $model, $context) {
-            if (!$model instanceof Post) {
+            if (!$model instanceof Post || $form->isNested) {
                 return;
             }
 
@@ -274,14 +294,14 @@ class Plugin extends PluginBase
             $form->addTabFields([
                 'ratmd_bloghub_display_name' => [
                     'label'         => 'ratmd.bloghub::lang.model.users.displayName',
-                    'description'   => 'ratmd.bloghub::lang.model.users.displayNameDescription',
+                    'description'   => 'ratmd.bloghub::lang.model.users.displayNameComment',
                     'tab'           => 'backend::lang.user.account',
                     'type'          => 'text',
                     'span'          => 'left'
                 ],
                 'ratmd_bloghub_author_slug' => [
                     'label'         => 'ratmd.bloghub::lang.model.users.authorSlug',
-                    'description'   => 'ratmd.bloghub::lang.model.users.authorSlugDescription',
+                    'description'   => 'ratmd.bloghub::lang.model.users.authorSlugComment',
                     'tab'           => 'backend::lang.user.account',
                     'type'          => 'text',
                     'span'          => 'right'
@@ -377,7 +397,7 @@ class Plugin extends PluginBase
                 'icon'          => 'icon-pencil-square-o',
                 'class'         => 'RatMD\BlogHub\Models\BlogHubSettings',
                 'order'         => 500,
-                'keywords'      => 'blog post meta data',
+                'keywords'      => 'blog comments moderation votes captcha terms',
                 'permissions'   => ['rainlab.blog.manage_settings'],
                 'size'          => 'adaptive'
             ],

@@ -33,10 +33,10 @@ BlogHub 1.5 is the final 1.x release and the last to support OctoberCMS 3.
 
 - PHP 8.0+ or the higher version required by your OctoberCMS installation
 - [OctoberCMS](https://octobercms.com/) 3.1+ or 4.x
-- [RainLab.Blog](https://octobercms.com/plugin/rainlab-blog) 1.x or 2.x
+- [RainLab.Blog](https://octobercms.com/plugin/rainlab-blog) 1.x or 2.x (from 2.0.2)
 - [Gregwar/Captcha](https://github.com/Gregwar/Captcha) `^1.2`, installed by Composer
 
-Use RainLab.Blog 1.x on OctoberCMS 3. On OctoberCMS 4.2+, you can also use RainLab.Blog 2.x. See 
+Use RainLab.Blog 1.x on OctoberCMS 3. On OctoberCMS 4.2+, you can also use Blog 2.x from 2.0.2. See
 the [upgrade notes](UPGRADE.md) for tested versions and replacements for deprecated methods and 
 components.
 
@@ -57,16 +57,9 @@ RainLab.Blog is the only required OctoberCMS plugin. These plugins are optional.
 
 ## Support
 
-The [BlogHub documentation](DOCS.md) covers components, model extensions and
-Twig examples. See the [NewsHub documentation](https://docs.rat.md/newshub)
+The [BlogHub guide](docs/guide/start.md) covers components, model extensions and
+Twig examples. See the [NewsHub documentation](https://docs.rat.md/newshub-theme/)
 to learn how the demo theme uses BlogHub.
-
-**Author archives:** Set a public author slug for each backend user to keep
-login names out of archive URLs. You can also disable the login fallback in
-the `bloghubBase` component.
-
-**Comments:** Include `{% framework %}` in your layout so the comment form
-can submit AJAX requests.
 
 - [Report a bug or request a feature](https://github.com/RatMD/bloghub-plugin/issues)
 - [Read the changelog](CHANGELOG.md)

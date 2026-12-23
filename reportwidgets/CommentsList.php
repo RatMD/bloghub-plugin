@@ -38,9 +38,10 @@ class CommentsList extends ReportWidgetBase
                 'title'         => 'ratmd.bloghub::lang.components.comments_list.default_tab',
                 'description'   => 'ratmd.bloghub::lang.components.comments_list.default_tab_comment',
                 'type'          => 'dropdown',
+                'default'       => 'pending',
                 'options'       => [
                     'pending'   => Lang::get('ratmd.bloghub::lang.model.comments.statusPending'),
-                    'accepted'  => Lang::get('ratmd.bloghub::lang.model.comments.statusAccepted'),
+                    'approved'  => Lang::get('ratmd.bloghub::lang.model.comments.statusApproved'),
                     'rejected'  => Lang::get('ratmd.bloghub::lang.model.comments.statusRejected'),
                     'spam'      => Lang::get('ratmd.bloghub::lang.model.comments.statusSpam')
                 ]
@@ -58,12 +59,12 @@ class CommentsList extends ReportWidgetBase
     }
 
     /**
-     * Load the comment moderation widget stylesheet.
+     * Load the shared BlogHub dashboard styles.
      * @return void
      */
     protected function loadAssets()
     {
-        $this->addCss('/plugins/ratmd/bloghub/assets/css/widget-commentslist.css');
+        $this->addCss('/plugins/ratmd/bloghub/assets/css/dashboard.css');
     }
 
     /**
@@ -73,11 +74,14 @@ class CommentsList extends ReportWidgetBase
     public function render()
     {
         $defaultTab = $this->property('defaultTab', 'pending');
-        if (!in_array($defaultTab, ['pending', 'approved', 'rejected', 'spam'])) {
+        if ($defaultTab === 'accepted') {
+            $defaultTab = 'approved';
+        }
+        if (!in_array($defaultTab, ['pending', 'approved', 'rejected', 'spam'], true)) {
             $defaultTab = 'pending';
         }
 
-        $comments = Comment::where('status', $defaultTab)->orderBy('created_at', 'DESC')->limit(6)->get();
+        $comments = Comment::with('post')->where('status', $defaultTab)->orderByDesc('created_at')->orderByDesc('id')->limit(6)->get();
         if ($comments->count() === 0) {
             $comment = null;
         } else {
@@ -115,12 +119,12 @@ class CommentsList extends ReportWidgetBase
     public function onChangeTab()
     {
         $tab = input('tab');
-        if (!in_array($tab, ['pending', 'approved', 'rejected', 'spam'])) {
+        if (!in_array($tab, ['pending', 'approved', 'rejected', 'spam'], true)) {
             $tab = 'pending';
         }
 
         // Load Comments
-        $comments = Comment::where('status', $tab)->orderBy('created_at', 'DESC')->limit(6)->get();
+        $comments = Comment::with('post')->where('status', $tab)->orderByDesc('created_at')->orderByDesc('id')->limit(6)->get();
         if ($comments->count() === 0) {
             $comment = null;
         } else {
@@ -133,10 +137,10 @@ class CommentsList extends ReportWidgetBase
         // Return Response
         return [
             'tab' => $tab,
-            '#commentPartial' => $this->makePartial('comment', [
+            '#' . $this->getId('commentPartial') => $this->makePartial('comment', [
                 'comment' => $comment
             ]),
-            '#listPartial' => $this->makePartial('list', [
+            '#' . $this->getId('listPartial') => $this->makePartial('list', [
                 'list' => $comments
             ])
         ];
@@ -149,7 +153,7 @@ class CommentsList extends ReportWidgetBase
     public function onChangeComment()
     {
         $commentId = intval(input('comment_id'));
-        
+
         // Load Single Comment
         $comment = Comment::where('id', $commentId)->first();
         if ($comment) {
@@ -159,17 +163,17 @@ class CommentsList extends ReportWidgetBase
         }
 
         // Load Comments
-        $comments = Comment::where('status', empty($comment) ? 'unknown' : $comment->status)
+        $comments = Comment::with('post')->where('status', empty($comment) ? 'unknown' : $comment->status)
             ->where('id', '!=', $commentId)
-            ->orderBy('created_at', 'DESC')
+            ->orderByDesc('created_at')->orderByDesc('id')
             ->limit(5)->get();
 
         // Return Response
         return [
-            '#commentPartial' => $this->makePartial('comment', [
+            '#' . $this->getId('commentPartial') => $this->makePartial('comment', [
                 'comment' => $comment
             ]),
-            '#listPartial' => $this->makePartial('list', [
+            '#' . $this->getId('listPartial') => $this->makePartial('list', [
                 'list' => $comments
             ])
         ];
@@ -186,27 +190,27 @@ class CommentsList extends ReportWidgetBase
         $comment_id = input('comment_id');
 
         // Check if user has Permission
-        if(!(BackendAuth::check() && BackendAuth::getUser()->hasPermission('ratmd.bloghub.comments.moderate_comments'))) {
+        if(!(BackendAuth::check() && BackendAuth::getUser()->hasAccess('ratmd.bloghub.comments.moderate_comments'))) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.moderate_permission'));
         }
 
         // Validate Status
-        if (!in_array($status, ['approve', 'reject', 'spam'])) {
+        if (!in_array($status, ['approve', 'reject', 'spam'], true)) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.invalid_status'));
         }
 
         // Validate Comment ID
-        if (empty($comment = Comment::where('id', $comment_id)->first())) {
+        if (empty($comment = Comment::where('status', 'pending')->where('id', $comment_id)->first())) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.unknown_status'));
         }
-        
+
         // Update Status
         if (($status = $comment->{$status}()) === false) {
             throw new AjaxException(Lang::get('ratmd.bloghub::lang.frontend.errors.unknown_error'));
         }
 
         // Rebuild Comments List
-        $comments = Comment::where('status', 'pending')->orderBy('created_at', 'DESC')->limit(6)->get();
+        $comments = Comment::with('post')->where('status', 'pending')->orderByDesc('created_at')->orderByDesc('id')->limit(6)->get();
         if ($comments->count() === 0) {
             $comment = null;
         } else {
@@ -225,10 +229,10 @@ class CommentsList extends ReportWidgetBase
                 'rejected' => Comment::where('status', 'rejected')->count(),
                 'spam' => Comment::where('status', 'spam')->count(),
             ],
-            '#commentPartial' => $this->makePartial('comment', [
+            '#' . $this->getId('commentPartial') => $this->makePartial('comment', [
                 'comment' => $comment
             ]),
-            '#listPartial' => $this->makePartial('list', [
+            '#' . $this->getId('listPartial') => $this->makePartial('list', [
                 'list' => $comments
             ])
         ];

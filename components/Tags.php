@@ -54,7 +54,7 @@ class Tags extends ComponentBase
             ],
             'amount' => [
                 'title'             => 'ratmd.bloghub::lang.components.tags.amount',
-                'description'       => 'ratmd.bloghub::lang.components.tags.amount_comment',
+                'description'       => 'ratmd.bloghub::lang.components.tags.amount_description',
                 'type'              => 'string',
                 'validationPattern' => '^[0-9]+$',
                 'validationMessage' => 'ratmd.bloghub::lang.components.tags.amount_validation',
@@ -83,21 +83,21 @@ class Tags extends ComponentBase
     }
 
     /**
-     * Load up to five tags by post count and set their archive URLs.
+     * Rank tags by published posts and link each tag to its archive.
      * @return \Illuminate\Support\Collection
      */
     protected function listTags()
     {
-        $query = TagModel::withCount(['posts_count'])
-            ->having('posts_count_count', '>', 0)
-            ->orderBy('posts_count_count', 'desc');
+        $published = static fn ($query) => $query->isPublished();
+        $query = TagModel::whereHas('posts', $published)
+            ->withCount(['posts as posts_count_count' => $published])
+            ->orderByDesc('posts_count_count')
+            ->orderBy('slug')
+            ->limit(max(0, (int) $this->property('amount', 5)));
 
         if ($this->property('onlyPromoted') === '1') {
             $query->where('promote', '1');
         }
-
-        $amount = intval($this->property('amount'));
-        $query->limit(5);
 
         return $query->get()->each(fn ($tag) => $tag->setUrl($this->tagPage, $this->controller));
     }

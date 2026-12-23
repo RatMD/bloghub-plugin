@@ -69,7 +69,7 @@
                         <label for="{{ __SELF__.id }}_title" class="form-label">{{ 'ratmd.bloghub::lang.frontend.comments.title' | trans }}</label>
                         <input 
                             id="{{ __SELF__.id }}_title" 
-                            name="comment_title" 
+                            name="comment_title" maxlength="128"
                             class="form-control" 
                             placeholder="{{ 'ratmd.bloghub::lang.frontend.comments.title' | trans }}" />
                     </div>

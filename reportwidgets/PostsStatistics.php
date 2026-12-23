@@ -3,8 +3,7 @@
 namespace RatMD\BlogHub\ReportWidgets;
 
 use Backend\Classes\ReportWidgetBase;
-use DateInterval;
-use DateTime;
+use Carbon\CarbonImmutable;
 use Lang;
 use RainLab\Blog\Models\Post;
 
@@ -38,7 +37,7 @@ class PostsStatistics extends ReportWidgetBase
      * List the available reporting periods.
      * @return array
      */
-    public function getDefaultdateRangeOptions()
+    public function getDefaultDateRangeOptions(): array
     {
         return [
             '7 days'        => Lang::get('ratmd.bloghub::lang.components.post.7days'),
@@ -51,137 +50,103 @@ class PostsStatistics extends ReportWidgetBase
     }
 
     /**
-     * Use the default dashboard assets for post statistics.
+     * Load the shared BlogHub dashboard styles.
      * @return void
      */
     protected function loadAssets()
     {
-        // Nothing to do here...
+        $this->addCss('/plugins/ratmd/bloghub/assets/css/dashboard.css');
     }
 
     /**
-     * Count published posts by time interval.
-     * @param string $range Relative interval such as "14 days".
+     * Group published articles and their lifetime counters into seven calendar intervals.
+     * @param string $range
      * @return array
      */
-    protected function getPublishedStatistics($range)
+    protected function statistics(string $range): array
     {
-        $interval = DateInterval::createFromDateString($range);
-        $datetime = (new DateTime())
-                ->setTime(0, 0, 0, 0)
-                ->sub($interval);
+        $end = CarbonImmutable::tomorrow();
+        $amount = (int) $range;
+        $start = str_ends_with($range, 'days')
+            ? $end->subDays($amount)
+            : $end->subMonthsNoOverflow($amount);
+        $days = (int) $start->diff($end)->days;
+        $totals = Post::isPublished()
+            ->where('published_at', '>=', $start)
+            ->selectRaw('DATE(published_at) AS day, COUNT(*) AS posts,
+                SUM(ratmd_bloghub_views) AS views, SUM(ratmd_bloghub_unique_views) AS visitors')
+            ->groupByRaw('DATE(published_at)')
+            ->get()
+            ->keyBy('day');
 
-        // Filter Posts
-        $posts = Post::where('published', '1')
-                    ->where('published_at', '>=', $datetime->format('Y-m-d') . ' 00:00:00')
-                    ->get();
-        
-        // Build Graph Data
-        $number = intval(explode(' ', $range)[0]);
-        $steps = (strpos($range, 'days') === false ? $number * 31 : $number) / 7;
-        $result = [];
-
+        $result = ['posts' => [], 'views' => [], 'visitors' => []];
         for ($i = 0; $i < 7; $i++) {
-            $step = intval($i === 6 ? ceil($steps) : floor($steps));
-            
-            $timestamp = $datetime->getTimestamp() + ($i * $step * 24 * 60 * 60);
-            $start = date('Y-m-d', $timestamp) . ' 00:00:00';
-            $end = date('Y-m-d', $timestamp + ($step * 24 * 60 * 60)) . ' 00:00:00';
-
-            $count = $posts->whereBetween('published_at', [$start, $end])->count();
-            if ($steps === 1) {
-                $result[date('d. M.', $timestamp)] = $count;
-            } else {
-                $key = date('d. M.', $timestamp) . ' - ' . date('d. M.', $timestamp + ($step * 24 * 60 * 60));
-                $result[$key] = $count;
+            $from = $start->addDays(intdiv($i * $days, 7));
+            $until = $start->addDays(intdiv(($i + 1) * $days, 7));
+            $label = $from->format('j M');
+            if ($days > 7) {
+                $label .= ' – ' . $until->subDay()->format('j M');
             }
+
+            $posts = $views = $visitors = 0;
+            for ($day = $from; $day < $until; $day = $day->addDay()) {
+                $daily = $totals->get($day->toDateString());
+                $posts += (int) ($daily->posts ?? 0);
+                $views += (int) ($daily->views ?? 0);
+                $visitors += (int) ($daily->visitors ?? 0);
+            }
+
+            $result['posts'][$label] = $posts;
+            $result['views'][] = [$from->getTimestamp() * 1000, $views];
+            $result['visitors'][] = [$from->getTimestamp() * 1000, $visitors];
         }
+
         return $result;
     }
 
     /**
-     * Group views and unique visits by post publication interval.
-     * @param string $range Relative interval such as "14 days".
+     * Render both charts from the same query.
+     * @param string $range
      * @return array
      */
-    protected function getGeneralStatistics($range)
+    protected function charts(string $range): array
     {
-        $interval = DateInterval::createFromDateString($range);
-        $datetime = (new DateTime())
-                ->setTime(0, 0, 0, 0)
-                ->sub($interval);
+        $data = $this->statistics($range);
 
-        // Filter Posts
-        $posts = Post::where('published', '1')
-                    ->where('published_at', '>=', $datetime->format('Y-m-d') . ' 00:00:00')
-                    ->get();
-        
-        // Build Graph Data
-        $number = intval(explode(' ', $range)[0]);
-        $steps = (strpos($range, 'days') === false ? $number * 31 : $number) / 7;
-        $result = [
-            'views' => [],
-            'visitors' => []
+        return [
+            'range' => $range,
+            'publishedStatistics' => $this->makePartial('published-statistics', ['statistics' => $data['posts']]),
+            'generalStatistics' => $this->makePartial('general-statistics', ['statistics' => $data]),
         ];
-
-        for ($i = 0; $i < 7; $i++) {
-            $step = intval($i === 6 ? ceil($steps) : floor($steps));
-            
-            $timestamp = $datetime->getTimestamp() + ($i * $step * 24 * 60 * 60);
-            $start = date('Y-m-d', $timestamp) . ' 00:00:00';
-            $end = date('Y-m-d', $timestamp + ($step * 24 * 60 * 60)) . ' 00:00:00';
-
-            $count = $posts->whereBetween('published_at', [$start, $end]);
-            $result['views'][] = '[' . $timestamp*1000 . ', ' . $count->sum('ratmd_bloghub_views') . ']';
-            $result['visitors'][] = '[' . $timestamp*1000 . ', ' . $count->sum('ratmd_bloghub_unique_views') . ']';
-        }
-
-        return $result;
     }
 
     /**
      * Render the post statistics widget.
      * @return string
      */
-    public function render()
+    public function render(): string
     {
-        $range = $this->property('defaultDateRange', '14 days');
-        if (!array_key_exists($range, $this->getDefaultdateRangeOptions())) {
-            $range = '14 days';
-        }
-        
-        // Render Partial
-        return $this->makePartial('widget', [
-            'range' => $range,
-            'publishedStatistics' => $this->makePartial('published-statistics', [
-                'statistics' => $this->getPublishedStatistics($range),
-            ]),
-            'generalStatistics' => $this->makePartial('general-statistics', [
-                'statistics' => $this->getGeneralStatistics($range),
-            ])
-        ]);
+        $range = $this->property('defaultDateRange');
+        return $this->makePartial('widget', $this->charts(
+            is_string($range) && isset($this->getDefaultDateRangeOptions()[$range]) ? $range : '14 days'
+        ));
     }
 
     /**
-     * Refresh both statistics charts for the selected period.
+     * Refresh the charts for the selected period.
      * @return array
      */
-    public function onChangeRange()
+    public function onChangeRange(): array
     {
         $range = input('range');
-        if (!array_key_exists($range, $this->getDefaultdateRangeOptions())) {
-            $range = '14 days';
-        }
-        
-        // Render Partial
+        $charts = $this->charts(
+            is_string($range) && isset($this->getDefaultDateRangeOptions()[$range]) ? $range : '14 days'
+        );
+
         return [
-            'range' => $range,
-            '#publishedStatistics' => $this->makePartial('published-statistics', [
-                'statistics' => $this->getPublishedStatistics($range),
-            ]),
-            '#generalStatistics' => $this->makePartial('general-statistics', [
-                'statistics' => $this->getGeneralStatistics($range),
-            ])
+            'range' => $charts['range'],
+            '#' . $this->getId('publishedStatistics') => $charts['publishedStatistics'],
+            '#' . $this->getId('generalStatistics') => $charts['generalStatistics'],
         ];
     }
 }

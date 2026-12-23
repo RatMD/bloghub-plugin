@@ -41,6 +41,8 @@ tabs:
                             markdown: ratmd.bloghub::lang.settings.meta.types.markdown
                             mediafinder: ratmd.bloghub::lang.settings.meta.types.mediafinder
                             richeditor: ratmd.bloghub::lang.settings.meta.types.richeditor
+                            nestedform: ratmd.bloghub::lang.settings.meta.types.nestedform
+                            repeater: ratmd.bloghub::lang.settings.meta.types.repeater
                             taglist: ratmd.bloghub::lang.settings.meta.types.taglist
                         span: right
                     config:

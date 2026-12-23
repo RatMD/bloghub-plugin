@@ -4,14 +4,14 @@ tabs:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: section
             label: ratmd.bloghub::lang.settings.comments.general_section
-        
+
         author_favorites:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
             label: ratmd.bloghub::lang.settings.comments.author_favorites.label
             comment: ratmd.bloghub::lang.settings.comments.author_favorites.comment
             default: true
-        
+
         like_comment:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -19,7 +19,7 @@ tabs:
             comment: ratmd.bloghub::lang.settings.comments.like_comment.comment
             default: true
             span: left
-        
+
         dislike_comment:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -27,7 +27,7 @@ tabs:
             comment: ratmd.bloghub::lang.settings.comments.dislike_comment.comment
             default: true
             span: right
-        
+
         restrict_to_users:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -35,7 +35,7 @@ tabs:
             comment: ratmd.bloghub::lang.settings.comments.restrict_to_users.comment
             default: false
             span: left
-        
+
         _comment_form_section:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: section
@@ -47,7 +47,7 @@ tabs:
             label: ratmd.bloghub::lang.settings.comments.guest_comments.label
             comment: ratmd.bloghub::lang.settings.comments.guest_comments.comment
             default: true
-        
+
         moderate_guest_comments:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -55,7 +55,11 @@ tabs:
             comment: ratmd.bloghub::lang.settings.comments.moderate_guest_comments.comment
             default: true
             span: left
-        
+            trigger:
+                action: show
+                field: guest_comments
+                condition: checked
+
         moderate_user_comments:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -63,7 +67,7 @@ tabs:
             comment: ratmd.bloghub::lang.settings.comments.moderate_user_comments.comment
             default: false
             span: right
-        
+
         form_comment_title:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -91,7 +95,7 @@ tabs:
             label: ratmd.bloghub::lang.settings.comments.form_comment_captcha.label
             comment: ratmd.bloghub::lang.settings.comments.form_comment_captcha.comment
             default: false
-        
+
         form_tos_checkbox:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -99,7 +103,7 @@ tabs:
             comment: ratmd.bloghub::lang.settings.comments.form_tos_checkbox.comment
             default: false
             span: left
-        
+
         form_tos_hide_on_user:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: switch
@@ -107,6 +111,10 @@ tabs:
             comment: ratmd.bloghub::lang.settings.comments.form_tos_hide_on_user.comment
             default: true
             span: right
+            trigger:
+                action: show
+                field: form_tos_checkbox
+                condition: checked
 
         form_tos_label:
             tab: ratmd.bloghub::lang.settings.comments.tab
@@ -117,17 +125,22 @@ tabs:
             span: left
             trigger:
                 action: show
-                field: form_tos_type
-                condition: value[cms_page][static_page]
-        
+                field: form_tos_checkbox
+                condition: checked
+
         form_tos_type:
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: balloon-selector
             label: ratmd.bloghub::lang.settings.comments.form_tos_type.label
             default: cms_page
             span: left
-        
+            trigger:
+                action: show
+                field: form_tos_checkbox
+                condition: checked
+
         form_tos_cms_page:
+            dependsOn: form_tos_checkbox
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: dropdown
             label: ratmd.bloghub::lang.settings.comments.form_tos_page.cmsLabel
@@ -138,8 +151,9 @@ tabs:
                 action: show
                 field: form_tos_type
                 condition: value[cms_page]
-        
+
         form_tos_static_page:
+            dependsOn: form_tos_checkbox
             tab: ratmd.bloghub::lang.settings.comments.tab
             type: dropdown
             label: ratmd.bloghub::lang.settings.comments.form_tos_page.staticLabel

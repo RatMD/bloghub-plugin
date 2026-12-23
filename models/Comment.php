@@ -58,6 +58,7 @@ class Comment extends Model
         'author' => 'nullable|string|min:3',
         'author_email' => 'nullable|email',
         'status' => 'required|in:pending,approved,rejected,spam',
+        'title' => 'nullable|string|max:128',
         'content' => 'required|string|min:3'
     ];
 
@@ -172,10 +173,10 @@ class Comment extends Model
      */
     public function getCommentContentAttribute(): string
     {
-        if (BlogHubSettings::get('form_comment_markdown', BlogHubSettings::defaultValue('form_comment_markdown')) === '1') {
+        if ((bool) BlogHubSettings::get('form_comment_markdown', BlogHubSettings::defaultValue('form_comment_markdown'))) {
             return Markdown::parseClean($this->content_html);
         } else {
-            return Markdown::parseSafe(strip_tags($this->content));
+            return nl2br(e($this->content));
         }
     }
 

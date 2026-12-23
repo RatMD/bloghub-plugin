@@ -55,11 +55,15 @@ class BlogHubBackendUser implements CallsAnyMethod
      * Build the author archive URL when a CMS layout is active.
      * @return string|null
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
         $ctrl = $this->getController();
         if ($ctrl instanceof Controller && !empty($ctrl->getLayout())) {
-            return $ctrl->pageUrl($viewBag['bloghubAuthorPage'] ?? 'blog/author', [
+            $layout = $ctrl->getLayout();
+            $page = $layout->getComponent('bloghubBase')?->property('archiveAuthor')
+                ?: ($layout->getViewBag()->getProperties()['bloghubAuthorPage'] ?? 'blog/author');
+
+            return $ctrl->pageUrl($page, [
                 'id'   => $this->model->id,
                 'slug' => $this->getSlug(),
             ]);

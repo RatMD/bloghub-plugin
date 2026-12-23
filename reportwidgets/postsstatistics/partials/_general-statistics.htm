@@ -1,21 +1,39 @@
-<h4 class="fs-6 mb-3"><?= Lang::get('ratmd.bloghub::lang.components.post.views_visitors') ?></h4>
-<div
-    data-control="chart-line"
-    data-time-mode="weeks"
-    style="height: 200px"
-    data-chart-options="xaxis: {mode: 'time', timeformat: '%b, %d.'}, yaxis: {min: 0, tickDecimals: 0}">
-    <span
-        data-chart="dataset"
-        data-set-color="#008dc9"
-        data-set-data='<?= implode(', ', $statistics['views']) ?>'
-        data-set-label="<?= Lang::get('ratmd.bloghub::lang.components.post.views') ?>",
-        data-set-name="<?= Lang::get('ratmd.bloghub::lang.components.post.views') ?>">
-    </span>
-    <span
-        data-chart="dataset"
-        data-set-color="#ff0000"
-        data-set-data='<?= implode(', ', $statistics['visitors']) ?>'
-        data-set-name="<?= Lang::get('ratmd.bloghub::lang.components.post.visitors') ?>"
-        data-set-label="<?= Lang::get('ratmd.bloghub::lang.components.post.visitors') ?>">
-    </span>
+<?php
+$series = [
+    'views' => array_column($statistics['views'], 1),
+    'visitors' => array_column($statistics['visitors'], 1),
+];
+$peak = max(1, max($series['views']), max($series['visitors']));
+$labels = array_keys($statistics['posts']);
+?>
+<div class="bh-totals">
+    <?php foreach ($series as $key => $values): ?>
+        <span class="bh-<?= $key ?>"><?= Lang::get('ratmd.bloghub::lang.components.post.' . $key) ?>
+            <strong><?= array_sum($values) ?></strong>
+        </span>
+    <?php endforeach ?>
+</div>
+<div class="bh-plot bh-lines">
+    <svg viewBox="0 0 700 140" preserveAspectRatio="none" aria-hidden="true">
+        <?php foreach ($series as $key => $values): ?>
+            <?php
+            $points = [];
+            foreach ($values as $index => $value) {
+                $points[] = (50 + $index * 100) . ',' . (136 - 125 * $value / $peak);
+            }
+            ?>
+            <polyline class="bh-<?= $key ?>" points="<?= implode(' ', $points) ?>" fill="none"
+                stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+        <?php endforeach ?>
+    </svg>
+    <?php foreach ($labels as $index => $label): ?>
+        <div title="<?= e($label) ?>">
+            <?php foreach ($series as $key => $values): ?>
+                <b class="bh-<?= $key ?>" aria-label="<?= e(Lang::get('ratmd.bloghub::lang.components.post.' . $key)) ?> <?= $values[$index] ?>">
+                    <?= $values[$index] ?>
+                </b>
+            <?php endforeach ?>
+            <small><?= e(explode(' – ', $label)[0]) ?></small>
+        </div>
+    <?php endforeach ?>
 </div>
