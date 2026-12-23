@@ -55,9 +55,12 @@ tab: Editorial
 span: full
 ```
 
-Choose the type in the dropdown. If the YAML is empty or cannot be parsed,
-BlogHub skips the entry. A missing label defaults to the field name. Fields
-without a tab appear under **Meta Data**.
+Choose the type in the dropdown. Enter at least one YAML key and value,
+such as `label: Subtitle`. BlogHub checks the configuration when you save.
+The post editor skips malformed entries from earlier installations.
+A missing label defaults to the field name. Fields without a tab appear
+under **Metadata**. RainLab.Blog 2.x shows these tabs alongside **Edit**
+and **Categories**.
 
 ## Repeat a group of fields
 
@@ -141,6 +144,10 @@ ratmd.bloghub:
 The type, tab and width still come from the earlier definition. For dropdowns,
 remember that nested options also merge. Leaving an option out of the child
 theme does not remove it.
+
+If you switch themes, a saved choice missing from the new theme's static
+options remains available on that post under its original key. Select a
+replacement and save when you are ready to change it.
 
 Explore all 20 [field types and their Twig values](../reference/fields.md)
 or see how [NewsHub](https://github.com/RatMD/newshub-theme) uses them.

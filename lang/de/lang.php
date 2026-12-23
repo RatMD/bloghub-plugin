@@ -396,6 +396,7 @@ return [
 
         'meta' => [
             'defaultTab' => 'Metadaten',
+            'invalid' => 'Feld :row prüfen. Name, Typ und YAML-Optionen wie „label: Titel“ sind erforderlich.',
             'label' => 'Eigene Metafelder',
             'description' => 'Verwalte eigene Felder für alle Blogbeiträge.',
             'prompt' => 'Feld hinzufügen',
@@ -419,7 +420,7 @@ return [
             'types' => [
                 'text' => 'Textfeld',
                 'number' => 'Zahlenfeld',
-                'password' => 'Passwortfeld',
+                'password' => 'Passwortfeld (veraltet, unverschlüsselt)',
                 'email' => 'E-Mail-Feld',
                 'textarea' => 'Mehrzeiliges Textfeld',
                 'dropdown' => 'Auswahlliste',

@@ -4,13 +4,11 @@ namespace RatMD\BlogHub;
 
 use Backend;
 use Event;
-use Exception;
 use Backend\Controllers\Users as BackendUsers;
 use Backend\Facades\BackendAuth;
 use Backend\Models\User as BackendUser;
 use Backend\Widgets\Lists;
 use Cms\Classes\Controller;
-use Cms\Classes\Theme;
 use RainLab\Blog\Controllers\Posts;
 use RainLab\Blog\Models\Post;
 use RatMD\BlogHub\Behaviors\BlogHubBackendUserModel;
@@ -20,7 +18,6 @@ use RatMD\BlogHub\Models\MetaSettings;
 use RatMD\BlogHub\Models\Visitor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
-use Symfony\Component\Yaml\Yaml;
 use System\Classes\PluginBase;
 
 class Plugin extends PluginBase
@@ -165,8 +162,12 @@ class Plugin extends PluginBase
                 return;
             }
 
-            // Add Comments Field
-            $form->addSecondaryTabFields([
+            // Follow RainLab.Blog's own tabs. Blog 2 puts secondary fields in the Options menu.
+            $primary = isset($form->tabs['fields']['categories']);
+            $addFields = $primary ? 'addTabFields' : 'addSecondaryTabFields';
+            $categoryTab = $form->getField('categories')?->tab ?? __('Categories');
+
+            $form->$addFields([
                 'ratmd_bloghub_comment_visible' => [
                     'tab'           => 'ratmd.bloghub::lang.model.comments.label',
                     'type'          => 'switch',
@@ -197,62 +198,37 @@ class Plugin extends PluginBase
             $model->ratmd_bloghub_meta_temp = $meta;
 
             // Add Tags Field
-            $form->addSecondaryTabFields([
+            $form->$addFields([
                 'ratmd_bloghub_tags' => [
                     'label'         => 'ratmd.bloghub::lang.model.tags.label',
                     'mode'          => 'relation',
-                    'tab'           => 'rainlab.blog::lang.post.tab_categories',
+                    'tab'           => $categoryTab,
                     'type'          => 'taglist',
                     'nameFrom'      => 'slug',
                     'permissions'   => ['ratmd.bloghub.tags']
                 ]
             ]);
 
-            // Custom Meta Data
-            $config = [];
-            $settings = MetaSettings::get('meta_data', []);
-            if (is_array($settings)) {
-                foreach (MetaSettings::get('meta_data', []) AS $item) {
-                    try {
-                        $temp = Yaml::parse($item['config']);
-                    } catch (Exception $e) {
-                        $temp = null;
-                    }
-                    if (empty($temp)) {
-                        continue;
-                    }
+            $fields = MetaSettings::postFields($meta);
+            $model->asExtension(BlogHubPostModel::class)->setPostFieldTypes(array_map(
+                static fn(array $field): string => $field['type'],
+                $fields
+            ));
 
-                    $config[$item['name']] = $temp;
-                    $config[$item['name']]['type'] = $item['type'];
-
-                    // Add Label if missing
-                    if (empty($config[$item['name']]['label'])) {
-                        $config[$item['name']]['label'] = $item['name'];
-                    }
-                }
+            foreach ($fields as $key => $field) {
+                $form->$addFields(["ratmd_bloghub_meta_temp[$key]" => $field]);
             }
 
-            // Load theme configuration
-            $theme = Theme::getActiveTheme();
-            $config = array_replace_recursive(
-                $config,
-                $theme?->getParentTheme()?->getConfig()['ratmd.bloghub']['post'] ?? [],
-                $theme?->getConfig()['ratmd.bloghub']['post'] ?? []
-            );
-
-            // Add Custom Meta Fields
-            if (!empty($config)) {
-                foreach ($config AS $key => $value) {
-                    if (empty($value['tab'])) {
-                        $value['tab'] = 'ratmd.bloghub::lang.settings.meta.defaultTab';
-                    }
-                    $form->addSecondaryTabFields([
-                        "ratmd_bloghub_meta_temp[$key]" => array_merge($value, [
-                            'value' => $meta[$key] ?? '',
-                            'default' => $meta[$key] ?? ''
-                        ])
-                    ]);
+            // Blog 1 targets OC3's .layout-cell. Keep the first pane flush for the editor.
+            if (!$primary && version_compare(\System::VERSION, '4.0.0', '>=')) {
+                $tabs = $form->getTabs()->secondary;
+                $paneClasses = [];
+                $index = 0;
+                foreach ($tabs as $name => $pane) {
+                    $classes = $tabs->getPaneCssClass(++$index, $name);
+                    $paneClasses[$index] = $index === 1 ? $classes : trim($classes . ' padded-pane');
                 }
+                $tabs->paneCssClass($paneClasses);
             }
         });
 
@@ -346,29 +322,29 @@ class Plugin extends PluginBase
     {
         return [
             'ratmd.bloghub.comments' => [
-                'tab'   => 'rainlab.blog::lang.blog.tab',
+                'tab'   => __('Blog'),
                 'label' => 'ratmd.bloghub::lang.permissions.access_comments',
                 'comment' => 'ratmd.bloghub::lang.permissions.access_comments_comment',
             ],
             'ratmd.bloghub.comments.access_comments_settings' => [
-                'tab'   => 'rainlab.blog::lang.blog.tab',
+                'tab'   => __('Blog'),
                 'label' => 'ratmd.bloghub::lang.permissions.manage_post_settings'
             ],
             'ratmd.bloghub.comments.moderate_comments' => [
-                'tab'   => 'rainlab.blog::lang.blog.tab',
+                'tab'   => __('Blog'),
                 'label' => 'ratmd.bloghub::lang.permissions.moderate_comments'
             ],
             'ratmd.bloghub.comments.delete_comments' => [
-                'tab'   => 'rainlab.blog::lang.blog.tab',
+                'tab'   => __('Blog'),
                 'label' => 'ratmd.bloghub::lang.permissions.delete_commpents'
             ],
             'ratmd.bloghub.tags' => [
-                'tab'   => 'rainlab.blog::lang.blog.tab',
+                'tab'   => __('Blog'),
                 'label' => 'ratmd.bloghub::lang.permissions.access_tags',
                 'comment' => 'ratmd.bloghub::lang.permissions.access_tags_comment',
             ],
             'ratmd.bloghub.tags.promoted' => [
-                'tab'   => 'rainlab.blog::lang.blog.tab',
+                'tab'   => __('Blog'),
                 'label' => 'ratmd.bloghub::lang.permissions.promote_tags'
             ]
         ];
@@ -393,7 +369,7 @@ class Plugin extends PluginBase
             'ratmd_bloghub_config' => [
                 'label'         => 'ratmd.bloghub::lang.settings.config.label',
                 'description'   => 'ratmd.bloghub::lang.settings.config.description',
-                'category'      => 'rainlab.blog::lang.blog.menu_label',
+                'category'      => __('Blog'),
                 'icon'          => 'icon-pencil-square-o',
                 'class'         => 'RatMD\BlogHub\Models\BlogHubSettings',
                 'order'         => 500,
@@ -404,7 +380,7 @@ class Plugin extends PluginBase
             'ratmd_bloghub_meta' => [
                 'label'         => 'ratmd.bloghub::lang.settings.meta.label',
                 'description'   => 'ratmd.bloghub::lang.settings.meta.description',
-                'category'      => 'rainlab.blog::lang.blog.menu_label',
+                'category'      => __('Blog'),
                 'icon'          => 'icon-list-ul',
                 'class'         => 'RatMD\BlogHub\Models\MetaSettings',
                 'order'         => 500,

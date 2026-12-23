@@ -108,7 +108,9 @@ The public asset mirror does not control access to backend templates.
 
 **The editor cannot see the field.** Open **Settings → Blog → Custom Meta
 Fields**. Check the field name and YAML. Start with a simple text field
-and add options one at a time. An invalid definition can be skipped.
+and add options one at a time. If BlogHub reports a row number, open that
+entry and check its name, type and YAML. Use `label: Subtitle` rather than
+a bare word or a list. Older invalid entries are skipped in the post editor.
 
 **The editor sees a value but the article does not.** Check the field key
 in Twig. A field named `subtitle` is available as `post.bloghub.meta.subtitle`.

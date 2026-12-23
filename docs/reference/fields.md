@@ -28,13 +28,19 @@ the saved format. An absent value can be null.
 | `textarea` | Photo caption | Plain text with line breaks |
 | `number` | Issue number | Numeric value or numeric string |
 | `email` | Public contact | Address as text |
-| `password` | Masked input | The control masks typing. Do not store secrets in post metadata. |
+| `password` (deprecated) | Masked input | Leaving it blank preserves the previous value. |
 | `datepicker` | Event date | Date or time value according to `mode` |
 | `colorpicker` | Section colour | Colour string |
 | `mediafinder` | Alternate cover | Media path in single-file mode |
 | `codeeditor` | Code sample | Source text |
 | `markdown` | Editorial note | Markdown source |
 | `richeditor` | Formatted introduction | HTML |
+
+::: warning Password fields
+The input masks typing, but metadata is stored without encryption and can
+be read in Twig. Never use these fields for credentials. Entering a new
+value replaces the old one. Leaving the input blank does not erase it.
+:::
 
 Escape plain text when rendering it. Apply the media filter to a media path
 and guard an empty field before building an image URL.
@@ -69,6 +75,13 @@ options:
     evening: Evening paper
 default: morning
 ```
+
+The default applies when creating a post. Existing values, including zero
+and an intentionally empty text field, take precedence.
+
+A `taglist` without predefined options accepts free text by default.
+Use `mode: array` for a list or `mode: string` for a delimited string.
+Set `customTags: false` and provide `options` for a fixed vocabulary.
 
 Compare `post.bloghub.meta.edition` with `evening`. Translating the visible
 label will leave that comparison intact. A tag list stores field values.

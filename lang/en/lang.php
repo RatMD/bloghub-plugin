@@ -395,6 +395,7 @@ return [
 
         'meta' => [
             'defaultTab' => 'Metadata',
+            'invalid' => 'Check field :row. Enter a name, a type and a YAML mapping such as “label: Title”.',
             'label' => 'Custom Meta Fields',
             'description' => 'Manage custom fields for all blog posts.',
             'prompt' => 'Add a field',
@@ -418,7 +419,7 @@ return [
             'types' => [
                 'text' => 'Text field',
                 'number' => 'Number field',
-                'password' => 'Password field',
+                'password' => 'Password field (deprecated, unencrypted)',
                 'email' => 'Email field',
                 'textarea' => 'Text area',
                 'dropdown' => 'Dropdown list',

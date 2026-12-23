@@ -15,6 +15,14 @@ BlogHub / Changelog
 - Update: Route legacy author, date and tag archives through the current components.
 - Update: Support composer/installers 1.12 and 2.x and refresh the lockfile.
 - Update: Document replacements for deprecated APIs in UPGRADE.md.
+- Update: Deprecate password fields. Post metadata is stored without encryption.
+- Fix: Restore tab spacing in the RainLab.Blog 1.x post editor on October CMS 4.
+- Fix: Reject invalid field YAML and skip malformed legacy entries in the post editor.
+- Fix: Keep saved password values when editors leave the masked input blank.
+- Fix: Apply configured defaults to new posts without replacing saved values.
+- Fix: Preserve free-form tag lists on OCv4 when no options are configured.
+- Fix: Retain saved choices when switching to a theme with different options.
+- Fix: Show BlogHub fields in the main RainLab.Blog 2.x tabs and reuse its Categories tab.
 - Fix: Skip the pending comment count until the comments table exists (#9).
 - Fix: Rank tags by published posts on SQLite and respect the configured list size.
 - Fix: Use the configured author archive and fall back to legacy layout settings.

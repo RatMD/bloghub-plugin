@@ -19,6 +19,19 @@ class BlogHubPostModel extends ExtensionBase
      */
     protected Post $model;
 
+    /** @var array<string, string> Field types attached by the post editor. */
+    private array $postFieldTypes = [];
+
+    /**
+     * Remember which editor inputs mask their stored value.
+     * @param array $types
+     * @return void
+     */
+    public function setPostFieldTypes(array $types): void
+    {
+        $this->postFieldTypes = $types;
+    }
+
     /**
      * BlogHub Post Model DataSet
      * @var ?BlogHubPost
@@ -116,12 +129,20 @@ class BlogHubPostModel extends ExtensionBase
     protected function beforeSave()
     {
         $metaset = $this->model->ratmd_bloghub_meta_temp;
-        /* unset $this->model->attributes['ratmd_bloghub_meta_temp'] if metaset is Empty */
-        if (empty($metaset)) {
-            unset($this->model->attributes['ratmd_bloghub_meta_temp']);
+        unset($this->model->attributes['ratmd_bloghub_meta_temp']);
+        if (!is_array($metaset)) {
             return;
         }
-        unset($this->model->attributes['ratmd_bloghub_meta_temp']);
+
+        // October always renders password inputs blank, even when a value exists.
+        foreach ($this->postFieldTypes as $key => $type) {
+            if ($type === 'password' && in_array($metaset[$key] ?? null, [null, ''], true)) {
+                unset($metaset[$key]);
+            }
+        }
+        if (!$metaset) {
+            return;
+        }
 
         // Find Meta or Create a new one
         $existing = $this->model->ratmd_bloghub_meta;
