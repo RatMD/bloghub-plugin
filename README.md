@@ -10,7 +10,7 @@ subtitle or choose an article layout. Ready-made CMS components let readers brow
 date or tag, whether you use NewsHub or build your own theme.
 
 - [Source Code](https://github.com/RatMD/bloghub-plugin)
-- [Documentation](https://docs.rat.md/bloghub-plugin)
+- [Documentation](https://docs.rat.md/bloghub-plugin) ([GitHub Pages Mirror](https://ratmd.github.io/bloghub-plugin/))
 - [Demonstration](https://themes.rat.md/newshub)
 - [OctoberCMS Marketplace](https://octobercms.com/plugin/ratmd-bloghub)
 
